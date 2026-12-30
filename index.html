@@ -44,7 +44,6 @@
     <button class="tab-btn" id="tab2Btn" onclick="switchTab(2)">⚡ Системийн схем</button>
   </div>
 
-  <!-- 1-Р ХУУДАС -->
   <div id="page1">
     <div class="card">
       <h1>
@@ -98,7 +97,6 @@
     <button class="btn-link" id="showTokenBtn" style="display:none;" onclick="toggleTokenCard()">🔑 Түлхүүр солих</button>
   </div>
 
-  <!-- 2-Р ХУУДАС: ЭРЧИМ ХҮЧНИЙ УРСГАЛЫН СХЕМ ЗУРАГ -->
   <div id="page2" style="display:none;">
     <div class="card">
       <h1>
@@ -106,37 +104,29 @@
         <button class="refresh-btn" onclick="manualRefresh()" id="refBtn2">🔄</button>
       </h1>
       <svg viewBox="0 0 340 430" width="100%" style="background:#0f172a; border-radius:14px;">
-        <!-- Шугамууд -->
-        <!-- Нар -> Инвертер -->
         <line x1="170" y1="88" x2="170" y2="175" stroke="#334155" stroke-width="5" />
         <line id="linePv" x1="170" y1="88" x2="170" y2="175" stroke="#facc15" stroke-width="5" class="flow-line" />
-        <!-- Инвертер -> Батерей -->
         <line x1="125" y1="230" x2="75" y2="310" stroke="#334155" stroke-width="5" />
         <line id="lineBat" x1="125" y1="230" x2="75" y2="310" stroke="#4ade80" stroke-width="5" class="flow-line" />
-        <!-- Инвертер -> Халаалт -->
         <line x1="215" y1="230" x2="265" y2="310" stroke="#334155" stroke-width="5" />
         <line id="lineHeat" x1="215" y1="230" x2="265" y2="310" stroke="#f97316" stroke-width="5" class="flow-line" />
 
-        <!-- 1. НАРНЫ ПАНЕЛ -->
         <rect x="95" y="14" width="150" height="74" rx="14" fill="#1e293b" stroke="#facc15" stroke-width="2" />
         <text x="170" y="36" fill="#facc15" font-size="13" font-weight="bold" text-anchor="middle">☀️ НАРНЫ ПАНЕЛ</text>
         <text id="svgPvW" x="170" y="58" fill="#ffffff" font-size="18" font-weight="bold" text-anchor="middle">0 W</text>
         <text id="svgPvV" x="170" y="76" fill="#94a3b8" font-size="12" text-anchor="middle">0 V</text>
 
-        <!-- 2. ИНВЕРТЕР -->
         <rect x="95" y="175" width="150" height="70" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
         <text x="170" y="198" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">⚙️ ИНВЕРТЕР</text>
         <text id="svgOutW" x="170" y="219" fill="#ffffff" font-size="16" font-weight="bold" text-anchor="middle">Гаралт: 0 W</text>
         <text id="svgLoad" x="170" y="236" fill="#94a3b8" font-size="12" text-anchor="middle">Ачаалал: 0%</text>
 
-        <!-- 3. БАТЕРЕЙ -->
         <rect x="14" y="310" width="142" height="96" rx="14" fill="#1e293b" stroke="#4ade80" stroke-width="2" />
         <text x="85" y="334" fill="#4ade80" font-size="13" font-weight="bold" text-anchor="middle">🔋 БАТЕРЕЙ</text>
         <text id="svgBatPct" x="85" y="360" fill="#ffffff" font-size="20" font-weight="bold" text-anchor="middle">0 %</text>
         <text id="svgBatA" x="85" y="380" fill="#4ade80" font-size="12" text-anchor="middle">Цэнэг: 0 A</text>
         <text id="svgBatState" x="85" y="396" fill="#94a3b8" font-size="11" text-anchor="middle">Хүлээлт</text>
 
-        <!-- 4. ХАЛААЛТ -->
         <rect id="boxHeat" x="184" y="310" width="142" height="96" rx="14" fill="#1e293b" stroke="#f97316" stroke-width="2" />
         <text x="255" y="334" fill="#fb923c" font-size="13" font-weight="bold" text-anchor="middle">🔥 ХАЛААЛТ</text>
         <text id="svgHeatState" x="255" y="358" fill="#ffffff" font-size="16" font-weight="bold" text-anchor="middle">УНТАРСАН</text>
@@ -147,12 +137,6 @@
     </div>
   </div>
 
-  <script>
-    const OWNER = "chayurzana";
-    const REPO = "zuslan-solar-heating";
-    const API = ["https", "://", "api", ".", "github", ".", "com", "/repos/", OWNER, "/", REPO].join("");
-
-    function switchTab(n) {
-      document.getElementById("page1").style.display = n === 1 ? "block" : "none";
-      document.getElementById("page2").style.display = n === 2 ? "block" : "none";
-      document.getElementById("tab1Btn").className = "tab-btn" + (n === 1 ? " active" : "");
+  <script src="app.js"></script>
+</body>
+</html>
