@@ -146,20 +146,30 @@ def control_tuya_thermostat(turn_on: bool, target_temp: float = None):
     return cur_temp, set_temp
 
 def main():
-    cfg = load_json("config.json", {"pv_on_voltage": 310, "pv_off_voltage": 310, "bat_min_percent": 30, "target_temp": 22, "mode": "auto"})
+    cfg = load_json("config.json", {"pv_on_voltage": 310, "pv_off_voltage": 310, "bat_min_percent": 30, "pv_drop_percent": 10, "target_temp": 22, "mode": "auto"})
+    prev_status = load_json("status.json", {"heater_on": False})
+    prev_on = bool(prev_status.get("heater_on", False))
+
     d = get_smartess_data()
     mode = cfg.get("mode", "auto")
     target_temp = cfg.get("target_temp")
+    drop_pct = float(cfg.get("pv_drop_percent", 10))
+    ratio = max(0.0, (100.0 - drop_pct) / 100.0)
 
     if mode == "manual_on":
         turn_on, reason = True, "Гараар асаасан горим"
     elif mode == "manual_off":
         turn_on, reason = False, "Гараар унтраасан горим"
     else:
-        if d["pv_v"] >= float(cfg["pv_on_voltage"]) and d["bat_pct"] >= float(cfg["bat_min_percent"]):
-            turn_on, reason = True, f"Автомат: PV >= {cfg['pv_on_voltage']}V ба Батерей >= {cfg['bat_min_percent']}%"
+        if prev_on and d["out_w"] > 0 and d["pv_w"] < (d["out_w"] * ratio):
+            turn_on = False
+            reason = f"Автомат: Нарны чадал ({int(d['pv_w'])}W) гаралтаас ({int(d['out_w'])}W) {int(drop_pct)}%+ бага"
+        elif d["pv_v"] >= float(cfg["pv_on_voltage"]) and d["bat_pct"] >= float(cfg["bat_min_percent"]):
+            turn_on = True
+            reason = f"Автомат: PV >= {cfg['pv_on_voltage']}V ба Батерей >= {cfg['bat_min_percent']}%"
         else:
-            turn_on, reason = False, "Автомат: Босго хүрээгүй"
+            turn_on = False
+            reason = "Автомат: Босго хүрээгүй"
 
     cur_temp, set_temp = control_tuya_thermostat(turn_on, float(target_temp) if target_temp is not None else None)
 
@@ -187,7 +197,6 @@ def main():
     with open("status.json", "w", encoding="utf-8") as f:
         json.dump(status, f, ensure_ascii=False, indent=2)
 
-    # Түүх хадгалах (сүүлийн 150 бичлэг)
     history = load_json("history.json", [])
     history.append({
         "t": now_dt.strftime("%H:%M"),
