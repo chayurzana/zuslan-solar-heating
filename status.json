@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-30 12:18:27",
-  "pv_voltage": 293.2,
-  "pv_power": 3063.0,
-  "bat_capacity": 34.0,
-  "heater_on": false,
+  "updated_at": "2026-12-30 12:39:00",
+  "pv_voltage": 356.8,
+  "pv_power": 3432.0,
+  "bat_capacity": 47.0,
+  "heater_on": true,
   "mode": "auto",
-  "reason": "Автомат: Босго хүрээгүй"
+  "reason": "Автомат: PV >= 310V ба Батерей >= 30%"
 }
