@@ -147,29 +147,30 @@ def control_tuya_thermostat(turn_on: bool, target_temp: float = None):
 
 def main():
     cfg = load_json("config.json", {"pv_on_voltage": 310, "pv_off_voltage": 310, "bat_min_percent": 30, "pv_drop_percent": 10, "target_temp": 22, "mode": "auto"})
-    prev_status = load_json("status.json", {"heater_on": False})
-    prev_on = bool(prev_status.get("heater_on", False))
-
     d = get_smartess_data()
     mode = cfg.get("mode", "auto")
     target_temp = cfg.get("target_temp")
     drop_pct = float(cfg.get("pv_drop_percent", 10))
     ratio = max(0.0, (100.0 - drop_pct) / 100.0)
 
+    # Халаалтын бодит чадал (гаралтын чадал бага үед доод тал нь 2000W гэж тооцно)
+    ref_load_w = max(d["out_w"], 2000.0)
+    min_required_pv = ref_load_w * ratio
+
     if mode == "manual_on":
         turn_on, reason = True, "Гараар асаасан горим"
     elif mode == "manual_off":
         turn_on, reason = False, "Гараар унтраасан горим"
     else:
-        if prev_on and d["out_w"] > 0 and d["pv_w"] < (d["out_w"] * ratio):
+        if d["pv_w"] < min_required_pv:
             turn_on = False
-            reason = f"Автомат: Нарны чадал ({int(d['pv_w'])}W) гаралтаас ({int(d['out_w'])}W) {int(drop_pct)}%+ бага"
+            reason = f"Автомат: Нар ({int(d['pv_w'])}W) < шаардлагатай ({int(min_required_pv)}W)"
         elif d["pv_v"] >= float(cfg["pv_on_voltage"]) and d["bat_pct"] >= float(cfg["bat_min_percent"]):
             turn_on = True
-            reason = f"Автомат: PV >= {cfg['pv_on_voltage']}V ба Батерей >= {cfg['bat_min_percent']}%"
+            reason = f"Автомат: Нар ({int(d['pv_w'])}W) хангалттай, PV >= {cfg['pv_on_voltage']}V"
         else:
             turn_on = False
-            reason = "Автомат: Босго хүрээгүй"
+            reason = "Автомат: Хүчдэл эсвэл батерей хүрээгүй"
 
     cur_temp, set_temp = control_tuya_thermostat(turn_on, float(target_temp) if target_temp is not None else None)
 
