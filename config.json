@@ -1,5 +1,5 @@
 {
-  "mode": "manual_on",
+  "mode": "auto",
   "target_temp": 23,
   "pv_on_voltage": 310,
   "pv_off_voltage": 310,
