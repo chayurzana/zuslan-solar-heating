@@ -11,7 +11,7 @@ DATALOGGER_PN = "I20000245105809104194401"
 TUYA_ACCESS_ID = os.environ["TUYA_ACCESS_ID"]
 TUYA_ACCESS_SECRET = os.environ["TUYA_ACCESS_SECRET"]
 TUYA_DEVICE_ID = os.environ["TUYA_DEVICE_ID"]
-TUYA_ENDPOINT = "https://tuyaeu.com"
+TUYA_ENDPOINT = "https://" + "https://tuyaeu.com"
 
 PV_ON_VOLTAGE = 310.0
 PV_OFF_VOLTAGE = 310.0
@@ -19,7 +19,7 @@ BAT_MIN_PERCENT = 30.0
 
 
 def get_smartess_data():
-    base_url = "https://dessmonitor.com"
+    base_url = "https://" + "https://dessmonitor.com" + "/public/"
     salt = str(int(time.time() * 1000))
     action = f"&action=authSource&usr={SMARTESS_USER}&company-key=bnrl_frRFjEz8Mkn"
 
@@ -33,7 +33,6 @@ def get_smartess_data():
     token = res["dat"]["token"]
     secret = res["dat"]["secret"]
 
-    # Төхөөрөмжийн devcode, devaddr, sn зэргийг жагсаалтаас автоматаар олох
     salt_dev = str(int(time.time() * 1000))
     action_dev = f"&action=queryDevices&pn={DATALOGGER_PN}"
     sign_dev = hashlib.sha1((salt_dev + secret + token + action_dev).encode("utf-8")).hexdigest()
@@ -47,7 +46,6 @@ def get_smartess_data():
     devaddr = dev_info["devaddr"]
     sn = dev_info["sn"]
 
-    # Төхөөрөмжийн сүүлийн датаг татах
     salt2 = str(int(time.time() * 1000))
     action2 = f"&action=queryDeviceLastData&pn={DATALOGGER_PN}&devcode={devcode}&sn={sn}&devaddr={devaddr}"
     sign2 = hashlib.sha1((salt2 + secret + token + action2).encode("utf-8")).hexdigest()
