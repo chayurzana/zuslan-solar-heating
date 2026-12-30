@@ -15,9 +15,11 @@
     .badge { padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
     .on { background: #16a34a; color: #fff; }
     .off { background: #dc2626; color: #fff; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .stat { background: #0f172a; padding: 12px 6px; border-radius: 12px; text-align: center; }
-    .stat-val { font-size: 20px; font-weight: 700; color: #38bdf8; }
+    .stat-val { font-size: 19px; font-weight: 700; color: #38bdf8; }
+    .stat-val.out { color: #fbbf24; }
     .stat-lbl { font-size: 11px; color: #94a3b8; margin-top: 4px; }
     label { display: block; font-size: 13px; color: #cbd5e1; margin: 10px 0 4px; }
     input, select { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 16px; }
@@ -37,10 +39,14 @@
         <span id="heaterBadge" class="badge off">УНТАРСАН</span>
       </div>
     </h1>
-    <div class="grid">
-      <div class="stat"><div class="stat-val" id="pvVal">-- V</div><div class="stat-lbl">Хүчдэл (V)</div></div>
-      <div class="stat"><div class="stat-val" id="pwVal">-- W</div><div class="stat-lbl">Чадал (W)</div></div>
-      <div class="stat"><div class="stat-val" id="batVal">-- %</div><div class="stat-lbl">Батерей (%)</div></div>
+    <div class="grid3">
+      <div class="stat"><div class="stat-val" id="pvVal">-- V</div><div class="stat-lbl">Нарны хүчдэл</div></div>
+      <div class="stat"><div class="stat-val" id="pwVal">-- W</div><div class="stat-lbl">Нарны чадал</div></div>
+      <div class="stat"><div class="stat-val" id="batVal">-- %</div><div class="stat-lbl">Батерей цэнэг</div></div>
+    </div>
+    <div class="grid2">
+      <div class="stat"><div class="stat-val out" id="outPwVal">-- W</div><div class="stat-lbl">Гаралтын чадал</div></div>
+      <div class="stat"><div class="stat-val out" id="loadVal">-- %</div><div class="stat-lbl">Ачааллын хувь</div></div>
     </div>
     <div class="small" id="updatedAt">Шинэчлэгдсэн: --</div>
     <div class="small" id="reasonTxt"></div>
@@ -118,6 +124,8 @@
           document.getElementById("pvVal").innerText = st.pv_voltage + " V";
           document.getElementById("pwVal").innerText = (st.pv_power ?? 0) + " W";
           document.getElementById("batVal").innerText = st.bat_capacity + " %";
+          document.getElementById("outPwVal").innerText = (st.out_power ?? 0) + " W";
+          document.getElementById("loadVal").innerText = (st.load_percent ?? 0) + " %";
           document.getElementById("updatedAt").innerText = "Шинэчлэгдсэн: " + st.updated_at;
           document.getElementById("reasonTxt").innerText = st.reason;
           const b = document.getElementById("heaterBadge");
@@ -168,4 +176,3 @@
   </script>
 </body>
 </html>
-
