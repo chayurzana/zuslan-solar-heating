@@ -1,5 +1,5 @@
 {
-  "mode": "manual_off",
+  "mode": "auto",
   "pv_on_voltage": 310,
   "pv_off_voltage": 310,
   "bat_min_percent": 50
