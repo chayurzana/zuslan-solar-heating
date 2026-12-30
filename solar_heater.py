@@ -1,0 +1,128 @@
+import os
+import time
+import hashlib
+import hmac
+import requests
+
+SMARTESS_USER = os.environ["SMARTESS_USER"]
+SMARTESS_PASS = os.environ["SMARTESS_PASS"]
+DATALOGGER_PN = "I20000245105809104194401"
+
+TUYA_ACCESS_ID = os.environ["TUYA_ACCESS_ID"]
+TUYA_ACCESS_SECRET = os.environ["TUYA_ACCESS_SECRET"]
+TUYA_DEVICE_ID = os.environ["TUYA_DEVICE_ID"]
+TUYA_ENDPOINT = "https://tuyaeu.com"
+
+PV_ON_VOLTAGE = 310.0
+PV_OFF_VOLTAGE = 310.0
+BAT_MIN_PERCENT = 30.0
+
+
+def get_smartess_data():
+    base_url = "https://dessmonitor.com"
+    salt = str(int(time.time() * 1000))
+    action = f"&action=authSource&usr={SMARTESS_USER}&company-key=bnrl_frRFjEz8Mkn"
+
+    pwd_sha1 = hashlib.sha1(SMARTESS_PASS.encode("utf-8")).hexdigest()
+    sign = hashlib.sha1((salt + pwd_sha1 + action).encode("utf-8")).hexdigest()
+
+    res = requests.get(f"{base_url}?sign={sign}&salt={salt}{action}", timeout=15).json()
+    if res.get("err") != 0:
+        raise Exception(f"SmartESS нэвтрэх алдаа: {res}")
+
+    token = res["dat"]["token"]
+    secret = res["dat"]["secret"]
+
+    salt2 = str(int(time.time() * 1000))
+    action2 = f"&action=queryDeviceLastData&pn={DATALOGGER_PN}&devcode=2451&sn={DATALOGGER_PN}&devaddr=1"
+    sign2 = hashlib.sha1((salt2 + secret + token + action2).encode("utf-8")).hexdigest()
+
+    data_res = requests.get(f"{base_url}?sign={sign2}&salt={salt2}&token={token}{action2}", timeout=15).json()
+    if data_res.get("err") != 0:
+        raise Exception(f"Өгөгдөл татах алдаа: {data_res}")
+
+    pv_voltage = 0.0
+    bat_capacity = 0.0
+
+    for item in data_res["dat"]:
+        title = item.get("title", "").lower()
+        val = item.get("val", "0")
+        try:
+            num_val = float(str(val).replace("V", "").replace("%", "").strip())
+        except ValueError:
+            continue
+
+        if "pv" in title and "volt" in title:
+            pv_voltage = num_val
+        elif "battery" in title and "capacity" in title:
+            bat_capacity = num_val
+
+    return pv_voltage, bat_capacity
+
+
+def tuya_headers(method, path, body="", access_token=""):
+    t = str(int(time.time() * 1000))
+    content_hash = hashlib.sha256(body.encode("utf-8")).hexdigest()
+    string_to_sign = f"{method}\n{content_hash}\n\n{path}"
+    sign_str = TUYA_ACCESS_ID + access_token + t + string_to_sign
+    sign = hmac.new(
+        TUYA_ACCESS_SECRET.encode("utf-8"),
+        sign_str.encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest().upper()
+
+    headers = {
+        "client_id": TUYA_ACCESS_ID,
+        "sign": sign,
+        "t": t,
+        "sign_method": "HMAC-SHA256",
+        "Content-Type": "application/json",
+    }
+    if access_token:
+        headers["access_token"] = access_token
+    return headers
+
+
+def control_tuya_thermostat(turn_on: bool):
+    token_path = "/v1.0/token?grant_type=1"
+    token_res = requests.get(
+        TUYA_ENDPOINT + token_path,
+        headers=tuya_headers("GET", token_path),
+        timeout=15,
+    ).json()
+
+    if not token_res.get("success"):
+        raise Exception(f"Tuya Token алдаа: {token_res}")
+
+    access_token = token_res["result"]["access_token"]
+
+    # Термостатын асаах код (switch эсвэл Power)-ыг шалгаж илгээнэ
+    cmd_path = f"/v1.0/iot-03/devices/{TUYA_DEVICE_ID}/commands"
+    for code_name in ["switch", "Power", "switch_1"]:
+        body = f'{{"commands": [{{"code": "{code_name}", "value": {str(turn_on).lower()}}}]}}'
+        res = requests.post(
+            TUYA_ENDPOINT + cmd_path,
+            headers=tuya_headers("POST", cmd_path, body, access_token),
+            data=body,
+            timeout=15,
+        ).json()
+        if res.get("success"):
+            print(f"Tuya команд ({code_name} -> {'ON' if turn_on else 'OFF'}) амжилттай:", res)
+            return
+    raise Exception(f"Tuya команд амжилтгүй боллоо: {res}")
+
+
+def main():
+    pv_v, bat_pct = get_smartess_data()
+    print(f"Одоогийн төлөв -> PV Voltage: {pv_v}V | Battery: {bat_pct}%")
+
+    if pv_v >= PV_ON_VOLTAGE and bat_pct >= BAT_MIN_PERCENT:
+        print("Нөхцөл хангагдлаа -> Халаалтыг АСААЖ байна...")
+        control_tuya_thermostat(True)
+    else:
+        print("Босго хүрэхгүй байна -> Халаалтыг УНТРААЖ байна...")
+        control_tuya_thermostat(False)
+
+
+if __name__ == "__main__":
+    main()
