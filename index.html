@@ -5,11 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Зуслан Халаалт</title>
-    <link rel="manifest" href="manifest.json" />
+  <link rel="manifest" href="manifest.json" />
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; }
     .card { background: #1e293b; border-radius: 16px; padding: 18px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
-    h1 { font-size: 20px; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; }
+    h1 { font-size: 20px; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .btn-refresh { background: #334155; color: #f8fafc; border: none; border-radius: 10px; padding: 6px 10px; font-size: 16px; cursor: pointer; margin: 0; width: auto; }
     .badge { padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; }
     .on { background: #16a34a; color: #fff; }
     .off { background: #dc2626; color: #fff; }
@@ -27,7 +29,13 @@
 </head>
 <body>
   <div class="card">
-    <h1>Зуслан Халаалт <span id="heaterBadge" class="badge off">УНТАРСАН</span></h1>
+    <h1>
+      <span>Зуслан Халаалт</span>
+      <span class="header-right">
+        <button class="btn-refresh" id="refBtn" onclick="manualRefresh()" title="Сэргээх">🔄</button>
+        <span id="heaterBadge" class="badge off">УНТАРСАН</span>
+      </span>
+    </h1>
     <div class="grid">
       <div class="stat"><div class="stat-val" id="pvVal">-- V</div><div class="stat-lbl">Нарны хүчдэл</div></div>
       <div class="stat"><div class="stat-val" id="batVal">-- %</div><div class="stat-lbl">Батерей цэнэг</div></div>
@@ -63,7 +71,6 @@
     const REPO = "zuslan-solar-heating";
     const API = ["https", "://", "api", ".", "github", ".", "com", "/repos/", OWNER, "/", REPO].join("");
 
-
     function getToken() { return localStorage.getItem("gh_token") || ""; }
     function saveToken() {
       localStorage.setItem("gh_token", document.getElementById("ghToken").value.trim());
@@ -74,6 +81,13 @@
       const headers = { "Accept": "application/vnd.github+json" };
       if (getToken()) headers["Authorization"] = "Bearer " + getToken();
       return fetch(API + path, { ...opts, headers: { ...headers, ...(opts.headers || {}) } });
+    }
+
+    async function manualRefresh() {
+      const btn = document.getElementById("refBtn");
+      btn.innerText = "⏳";
+      await loadAll();
+      btn.innerText = "🔄";
     }
 
     async function loadAll() {
@@ -128,11 +142,11 @@
         method: "POST",
         body: JSON.stringify({ ref: "main" })
       });
-      if (res.ok) alert("Шалгах команд илгээлээ! 20 секундийн дараа хуудсаа сэргээнэ үү.");
+      if (res.ok) alert("Шалгах команд илгээлээ! 20 секундийн дараа дээд талын 🔄 товчийг дарна уу.");
     }
 
     loadAll();
-        if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
   </script>
 </body>
 </html>
