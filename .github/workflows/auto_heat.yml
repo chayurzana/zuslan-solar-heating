@@ -5,6 +5,9 @@ on:
     - cron: '*/5 * * * *'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   run-automation:
     runs-on: ubuntu-latest
@@ -28,3 +31,11 @@ jobs:
           TUYA_ACCESS_SECRET: ${{ secrets.TUYA_ACCESS_SECRET }}
           TUYA_DEVICE_ID: ${{ secrets.TUYA_DEVICE_ID }}
         run: python solar_heater.py
+
+      - name: Төлөв хадгалах
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add status.json
+          git diff --staged --quiet || git commit -m "Update status"
+          git push
