@@ -6,37 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Зуслан Халаалт</title>
   <link rel="manifest" href="manifest.json" />
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 14px; }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #1e293b; padding: 6px; border-radius: 14px; margin-bottom: 14px; }
-    .tab-btn { background: transparent; color: #94a3b8; border: none; padding: 10px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; margin: 0; }
-    .tab-btn.active { background: #2563eb; color: #fff; }
-    .card { background: #1e293b; border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
-    h1 { font-size: 18px; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .hdr-right { display: flex; align-items: center; gap: 8px; }
-    .refresh-btn { background: #334155; color: #fff; border: none; border-radius: 10px; padding: 6px 10px; font-size: 15px; cursor: pointer; width: auto; margin: 0; }
-    .badge { padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; }
-    .on { background: #16a34a; color: #fff; }
-    .off { background: #dc2626; color: #fff; }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-    .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-    .stat { background: #0f172a; padding: 11px 4px; border-radius: 12px; text-align: center; }
-    .stat-val { font-size: 18px; font-weight: 700; color: #38bdf8; }
-    .stat-val.out { color: #fbbf24; }
-    .stat-val.chg { color: #4ade80; }
-    .stat-val.tmp { color: #f472b6; }
-    .stat-lbl { font-size: 11px; color: #94a3b8; margin-top: 4px; }
-    label { display: block; font-size: 13px; color: #cbd5e1; margin: 10px 0 4px; }
-    input, select { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 16px; }
-    button { width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 10px; }
-    .btn-primary { background: #2563eb; color: #fff; }
-    .btn-run { background: #059669; color: #fff; }
-    .btn-link { background: transparent; color: #64748b; font-size: 12px; padding: 6px; margin-top: 0; text-decoration: underline; }
-    .small { font-size: 12px; color: #94a3b8; text-align: center; margin-top: 8px; }
-    @keyframes flowAnim { to { stroke-dashoffset: -24; } }
-    .flow-line { stroke-dasharray: 6 6; animation: flowAnim 1s linear infinite; }
-    .flow-rev { stroke-dasharray: 6 6; animation: flowAnim 1s linear infinite reverse; }
-  </style>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="tabs">
@@ -98,41 +68,48 @@
   </div>
 
   <div id="page2" style="display:none;">
-    <div class="card">
+    <div class="card" style="padding:14px;">
       <h1>
-        <span>Эрчим хүчний урсгал</span>
+        <span>⚡ Амьд урсгалын схем</span>
         <button class="refresh-btn" onclick="manualRefresh()" id="refBtn2">🔄</button>
       </h1>
-      <svg viewBox="0 0 340 430" width="100%" style="background:#0f172a; border-radius:14px;">
-        <line x1="170" y1="88" x2="170" y2="175" stroke="#334155" stroke-width="5" />
-        <line id="linePv" x1="170" y1="88" x2="170" y2="175" stroke="#facc15" stroke-width="5" class="flow-line" />
-        <line x1="125" y1="230" x2="75" y2="310" stroke="#334155" stroke-width="5" />
-        <line id="lineBat" x1="125" y1="230" x2="75" y2="310" stroke="#4ade80" stroke-width="5" class="flow-line" />
-        <line x1="215" y1="230" x2="265" y2="310" stroke="#334155" stroke-width="5" />
-        <line id="lineHeat" x1="215" y1="230" x2="265" y2="310" stroke="#f97316" stroke-width="5" class="flow-line" />
+      <svg viewBox="0 0 340 420" width="100%" style="background:radial-gradient(circle at 50% 48%, #1e293b 0%, #020617 85%); border-radius:18px;">
+        <path d="M 170 116 L 170 164" stroke="#1e293b" stroke-width="6" fill="none" />
+        <path d="M 134 225 C 100 245, 85 265, 85 292" stroke="#1e293b" stroke-width="6" fill="none" />
+        <path d="M 206 225 C 240 245, 255 265, 255 292" stroke="#1e293b" stroke-width="6" fill="none" />
 
-        <rect x="95" y="14" width="150" height="74" rx="14" fill="#1e293b" stroke="#facc15" stroke-width="2" />
-        <text x="170" y="36" fill="#facc15" font-size="13" font-weight="bold" text-anchor="middle">☀️ НАРНЫ ПАНЕЛ</text>
-        <text id="svgPvW" x="170" y="58" fill="#ffffff" font-size="18" font-weight="bold" text-anchor="middle">0 W</text>
-        <text id="svgPvV" x="170" y="76" fill="#94a3b8" font-size="12" text-anchor="middle">0 V</text>
+        <path id="linePv" d="M 170 116 L 170 164" stroke="#facc15" stroke-width="5" fill="none" class="flow-fwd" />
+        <path id="lineBat" d="M 134 225 C 100 245, 85 265, 85 292" stroke="#4ade80" stroke-width="5" fill="none" class="flow-fwd" />
+        <path id="lineHeat" d="M 206 225 C 240 245, 255 265, 255 292" stroke="#fb923c" stroke-width="5" fill="none" class="flow-fwd" />
 
-        <rect x="95" y="175" width="150" height="70" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
-        <text x="170" y="198" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">⚙️ ИНВЕРТЕР</text>
-        <text id="svgOutW" x="170" y="219" fill="#ffffff" font-size="16" font-weight="bold" text-anchor="middle">Гаралт: 0 W</text>
-        <text id="svgLoad" x="170" y="236" fill="#94a3b8" font-size="12" text-anchor="middle">Ачаалал: 0%</text>
+        <circle cx="170" cy="64" r="52" fill="#0f172a" stroke="#facc15" stroke-width="2.5" />
+        <text x="170" y="42" fill="#facc15" font-size="11" font-weight="800" text-anchor="middle">☀️ НАРНЫ ПАНЕЛ</text>
+        <text id="svgPvW" x="170" y="68" fill="#ffffff" font-size="19" font-weight="800" text-anchor="middle">0 W</text>
+        <text id="svgPvV" x="170" y="88" fill="#94a3b8" font-size="11" text-anchor="middle">0 V</text>
 
-        <rect x="14" y="310" width="142" height="96" rx="14" fill="#1e293b" stroke="#4ade80" stroke-width="2" />
-        <text x="85" y="334" fill="#4ade80" font-size="13" font-weight="bold" text-anchor="middle">🔋 БАТЕРЕЙ</text>
-        <text id="svgBatPct" x="85" y="360" fill="#ffffff" font-size="20" font-weight="bold" text-anchor="middle">0 %</text>
-        <text id="svgBatA" x="85" y="380" fill="#4ade80" font-size="12" text-anchor="middle">Цэнэг: 0 A</text>
-        <text id="svgBatState" x="85" y="396" fill="#94a3b8" font-size="11" text-anchor="middle">Хүлээлт</text>
+        <rect x="102" y="164" width="136" height="68" rx="22" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" />
+        <text x="170" y="185" fill="#38bdf8" font-size="11" font-weight="800" text-anchor="middle">⚙️ ИНВЕРТЕР</text>
+        <text id="svgOutW" x="170" y="206" fill="#ffffff" font-size="16" font-weight="800" text-anchor="middle">0 W</text>
+        <text id="svgLoad" x="170" y="222" fill="#94a3b8" font-size="11" text-anchor="middle">Ачаалал: 0%</text>
 
-        <rect id="boxHeat" x="184" y="310" width="142" height="96" rx="14" fill="#1e293b" stroke="#f97316" stroke-width="2" />
-        <text x="255" y="334" fill="#fb923c" font-size="13" font-weight="bold" text-anchor="middle">🔥 ХАЛААЛТ</text>
-        <text id="svgHeatState" x="255" y="358" fill="#ffffff" font-size="16" font-weight="bold" text-anchor="middle">УНТАРСАН</text>
-        <text id="svgRoomTemp" x="255" y="379" fill="#f472b6" font-size="13" font-weight="bold" text-anchor="middle">Өрөө: -- °C</text>
-        <text id="svgSetTemp" x="255" y="396" fill="#94a3b8" font-size="11" text-anchor="middle">Зорилт: -- °C</text>
+        <circle cx="85" cy="348" r="54" fill="#0f172a" stroke="#1e293b" stroke-width="6" />
+        <circle id="batRing" cx="85" cy="348" r="54" fill="none" stroke="#4ade80" stroke-width="6" stroke-dasharray="339" stroke-dashoffset="339" stroke-linecap="round" transform="rotate(-90 85 348)" />
+        <text x="85" y="324" fill="#4ade80" font-size="11" font-weight="800" text-anchor="middle">🔋 БАТЕРЕЙ</text>
+        <text id="svgBatPct" x="85" y="350" fill="#ffffff" font-size="21" font-weight="800" text-anchor="middle">0%</text>
+        <text id="svgBatA" x="85" y="369" fill="#4ade80" font-size="11" font-weight="700" text-anchor="middle">0 A</text>
+        <text id="svgBatState" x="85" y="384" fill="#94a3b8" font-size="10" text-anchor="middle">Хүлээлт</text>
+
+        <circle id="boxHeat" cx="255" cy="348" r="54" fill="#0f172a" stroke="#fb923c" stroke-width="2.5" />
+        <text x="255" y="324" fill="#fb923c" font-size="11" font-weight="800" text-anchor="middle">🔥 ХАЛААЛТ</text>
+        <text id="svgHeatState" x="255" y="346" fill="#ffffff" font-size="13" font-weight="800" text-anchor="middle">УНТАРСАН</text>
+        <text id="svgRoomTemp" x="255" y="368" fill="#f472b6" font-size="17" font-weight="800" text-anchor="middle">-- °C</text>
+        <text id="svgSetTemp" x="255" y="385" fill="#94a3b8" font-size="10" text-anchor="middle">Зорилт: -- °C</text>
       </svg>
+
+      <div class="bar-wrap">
+        <div class="bar-hdr"><span>🌡️ Дулааны явц</span><span id="tempProgressTxt">-- °C / -- °C</span></div>
+        <div class="bar-bg"><div class="bar-fill" id="tempBar" style="width:10%;"></div></div>
+      </div>
       <div class="small" id="updatedAt2">Шинэчлэгдсэн: --</div>
     </div>
   </div>
