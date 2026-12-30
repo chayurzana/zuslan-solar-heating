@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-30 13:12:32",
-  "pv_voltage": 408.1,
-  "pv_power": 4120.0,
-  "bat_capacity": 65.0,
-  "bat_charge_a": 36.0,
-  "out_power": 2020.0,
-  "load_percent": 32.0,
+  "updated_at": "2026-12-30 13:14:31",
+  "pv_voltage": 385.3,
+  "pv_power": 4042.0,
+  "bat_capacity": 69.0,
+  "bat_charge_a": 55.0,
+  "out_power": 816.0,
+  "load_percent": 13.0,
   "heater_on": false,
   "mode": "manual_off",
   "reason": "Гараар унтраасан горим"
