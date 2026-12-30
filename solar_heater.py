@@ -146,15 +146,15 @@ def control_tuya_thermostat(turn_on: bool, target_temp: float = None):
     return cur_temp, set_temp
 
 def main():
-    cfg = load_json("config.json", {"pv_on_voltage": 310, "pv_off_voltage": 310, "bat_min_percent": 30, "pv_drop_percent": 10, "target_temp": 22, "mode": "auto"})
+    cfg = load_json("config.json", {"pv_on_voltage": 310, "pv_off_voltage": 310, "bat_min_percent": 30, "heater_watt": 2000, "pv_drop_percent": 10, "target_temp": 22, "mode": "auto"})
     d = get_smartess_data()
     mode = cfg.get("mode", "auto")
     target_temp = cfg.get("target_temp")
+    heater_w = float(cfg.get("heater_watt", 2000))
     drop_pct = float(cfg.get("pv_drop_percent", 10))
     ratio = max(0.0, (100.0 - drop_pct) / 100.0)
 
-    ref_load_w = max(d["out_w"], 2000.0)
-    min_required_pv = ref_load_w * ratio
+    min_required_pv = heater_w * ratio
     min_pv_v = float(cfg["pv_on_voltage"])
     min_bat = float(cfg["bat_min_percent"])
 
@@ -165,7 +165,7 @@ def main():
     else:
         fails = []
         if d["pv_w"] < min_required_pv:
-            fails.append(f"Нарны чадал {int(d['pv_w'])}W < {int(min_required_pv)}W ({int(drop_pct)}% зөрүү)")
+            fails.append(f"Нарны чадал {int(d['pv_w'])}W < {int(min_required_pv)}W (Халаалт {int(heater_w)}W, {int(drop_pct)}% зөрүү)")
         if d["pv_v"] < min_pv_v:
             fails.append(f"PV хүчдэл {d['pv_v']}V < {int(min_pv_v)}V")
         if d["bat_pct"] < min_bat:
