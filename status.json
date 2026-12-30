@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30 16:48:25",
+  "updated_at": "2026-12-30 16:50:37",
   "pv_voltage": 281.5,
   "pv_power": 158.0,
   "bat_capacity": 92.0,
@@ -9,7 +9,7 @@
   "daily_kwh": 12.953,
   "monthly_kwh": 220.0,
   "total_kwh": 220.0,
-  "cur_temp": 2.6,
+  "cur_temp": 3.1,
   "set_temp": 23.0,
   "heater_on": false,
   "mode": "auto",
