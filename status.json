@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30 13:44:36",
+  "updated_at": "2026-12-30 13:45:30",
   "pv_voltage": 398.5,
   "pv_power": 3850.0,
   "bat_capacity": 88.0,
@@ -8,7 +8,7 @@
   "load_percent": 32.0,
   "cur_temp": 5.6,
   "set_temp": 23.0,
-  "heater_on": false,
-  "mode": "manual_off",
-  "reason": "Гараар унтраасан горим"
+  "heater_on": true,
+  "mode": "manual_on",
+  "reason": "Гараар асаасан горим"
 }
