@@ -4,9 +4,11 @@ const API = ["https", "://", "api", ".", "github", ".", "com", "/repos/", OWNER,
 
 function switchTab(n) {
   document.getElementById("page1").style.display = n === 1 ? "block" : "none";
-  document.getElementById("page2").style.display = n === 2 ? "block" : "none";
+  document.getElementById("page2").style.display = (n === 2 || n === 3) && n === 2 ? "block" : "none";
+  document.getElementById("page3").style.display = n === 3 ? "block" : "none";
   document.getElementById("tab1Btn").className = "tab-btn" + (n === 1 ? " active" : "");
-  document.getElementById("tab2Btn").className = "tab-btn" + (n === 2 ? " active" : "");
+  document.getElementById("tab2Btn").className = "tab-btn" + (n === 2 || n === 3 ? " active" : "");
+  if (n === 3) loadHistory();
 }
 
 function getToken() { return localStorage.getItem("gh_token") || ""; }
@@ -44,6 +46,55 @@ async function manualRefresh() {
   }, 500);
 }
 
+function drawLineChart(svgId, seriesList, maxVal) {
+  const svg = document.getElementById(svgId);
+  if (!svg || !seriesList[0].data.length) return;
+  const w = 320, h = 130, pad = 14;
+  let html = `<line x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${h-pad}" stroke="#1e293b" stroke-width="1"/>`;
+  seriesList.forEach(s => {
+    const pts = s.data.map((val, i) => {
+      const x = pad + (i / Math.max(1, s.data.length - 1)) * (w - pad * 2);
+      const y = (h - pad) - (Math.min(maxVal, Math.max(0, val)) / maxVal) * (h - pad * 2);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(" ");
+    html += `<polyline fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>`;
+  });
+  svg.innerHTML = html;
+}
+
+async function loadHistory() {
+  try {
+    const res = await ghFetch("/contents/history.json?t=" + Date.now());
+    if (!res.ok) return;
+    const data = await res.json();
+    const list = JSON.parse(decodeURIComponent(escape(atob(data.content))));
+    if (!list.length) return;
+
+    const maxW = Math.max(4000, ...list.map(x => Math.max(x.pv_w, x.out_w)));
+    drawLineChart("chartPower", [
+      { data: list.map(x => x.pv_w), color: "#facc15" },
+      { data: list.map(x => x.out_w), color: "#fb923c" }
+    ], maxW);
+
+    drawLineChart("chartBatTemp", [
+      { data: list.map(x => x.bat), color: "#4ade80" },
+      { data: list.map(x => x.temp * 3), color: "#f472b6" }
+    ], 100);
+
+    const tbody = document.getElementById("histTableBody");
+    tbody.innerHTML = list.slice().reverse().slice(0, 25).map(r => `
+      <tr style="border-bottom:1px solid #1e293b;">
+        <td style="padding:6px 2px; color:#94a3b8;">${r.t}</td>
+        <td style="color:#facc15; font-weight:700;">${r.pv_w}W</td>
+        <td style="color:#fb923c;">${r.out_w}W</td>
+        <td style="color:#4ade80;">${r.bat}%</td>
+        <td style="color:#f472b6;">${r.temp}°C</td>
+        <td>${r.on ? "🟢" : "⚪"}</td>
+      </tr>
+    `).join("");
+  } catch (e) { console.error(e); }
+}
+
 async function loadAll() {
   updateTokenUI();
   if (!getToken()) return;
@@ -64,6 +115,9 @@ async function loadAll() {
       document.getElementById("chgAVal").innerText = batA + " A";
       document.getElementById("outPwVal").innerText = outW + " W";
       document.getElementById("loadVal").innerText = loadP + " %";
+      document.getElementById("dayKwhVal").innerText = (st.daily_kwh ?? 0);
+      document.getElementById("monKwhVal").innerText = (st.monthly_kwh ?? 0);
+      document.getElementById("totKwhVal").innerText = (st.total_kwh ?? 0);
       document.getElementById("updatedAt").innerText = "Шинэчлэгдсэн: " + st.updated_at;
       document.getElementById("updatedAt2").innerText = "Шинэчлэгдсэн: " + st.updated_at;
       document.getElementById("reasonTxt").innerText = st.reason;
