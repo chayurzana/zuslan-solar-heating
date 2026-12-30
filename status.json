@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-31 06:44:07",
+  "updated_at": "2026-12-31 07:17:10",
   "pv_voltage": 0.0,
   "pv_power": 0.0,
-  "bat_capacity": 71.0,
+  "bat_capacity": 70.0,
   "bat_charge_a": 0.0,
   "out_power": 20.0,
   "load_percent": 0.0,
