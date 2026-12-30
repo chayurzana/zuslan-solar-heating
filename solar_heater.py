@@ -153,24 +153,30 @@ def main():
     drop_pct = float(cfg.get("pv_drop_percent", 10))
     ratio = max(0.0, (100.0 - drop_pct) / 100.0)
 
-    # Халаалтын бодит чадал (гаралтын чадал бага үед доод тал нь 2000W гэж тооцно)
     ref_load_w = max(d["out_w"], 2000.0)
     min_required_pv = ref_load_w * ratio
+    min_pv_v = float(cfg["pv_on_voltage"])
+    min_bat = float(cfg["bat_min_percent"])
 
     if mode == "manual_on":
-        turn_on, reason = True, "Гараар асаасан горим"
+        turn_on, reason = True, "Гараар АСААХ горим идэвхтэй"
     elif mode == "manual_off":
-        turn_on, reason = False, "Гараар унтраасан горим"
+        turn_on, reason = False, "Гараар УНТРААХ горим идэвхтэй"
     else:
+        fails = []
         if d["pv_w"] < min_required_pv:
+            fails.append(f"Нарны чадал {int(d['pv_w'])}W < {int(min_required_pv)}W ({int(drop_pct)}% зөрүү)")
+        if d["pv_v"] < min_pv_v:
+            fails.append(f"PV хүчдэл {d['pv_v']}V < {int(min_pv_v)}V")
+        if d["bat_pct"] < min_bat:
+            fails.append(f"Батерей {int(d['bat_pct'])}% < {int(min_bat)}%")
+
+        if fails:
             turn_on = False
-            reason = f"Автомат: Нар ({int(d['pv_w'])}W) < шаардлагатай ({int(min_required_pv)}W)"
-        elif d["pv_v"] >= float(cfg["pv_on_voltage"]) and d["bat_pct"] >= float(cfg["bat_min_percent"]):
-            turn_on = True
-            reason = f"Автомат: Нар ({int(d['pv_w'])}W) хангалттай, PV >= {cfg['pv_on_voltage']}V"
+            reason = "Унтарсан шалтгаан: " + " | ".join(fails)
         else:
-            turn_on = False
-            reason = "Автомат: Хүчдэл эсвэл батерей хүрээгүй"
+            turn_on = True
+            reason = f"Асаалттай: Нар {int(d['pv_w'])}W >= {int(min_required_pv)}W, PV {d['pv_v']}V, Бат {int(d['bat_pct'])}%"
 
     cur_temp, set_temp = control_tuya_thermostat(turn_on, float(target_temp) if target_temp is not None else None)
 
