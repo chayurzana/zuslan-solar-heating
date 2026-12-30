@@ -11,6 +11,7 @@ SMARTESS_PASS = os.environ["SMARTESS_PASS"].strip()
 TUYA_ACCESS_ID = os.environ["TUYA_ACCESS_ID"].strip()
 TUYA_ACCESS_SECRET = os.environ["TUYA_ACCESS_SECRET"].strip()
 TUYA_DEVICE_ID = os.environ["TUYA_DEVICE_ID"].strip()
+TUYA_ENDPOINT = "".join(["https", "://", "openapi", ".", "tuyaeu", ".", "com"])
 
 PV_ON_VOLTAGE = 310.0
 PV_OFF_VOLTAGE = 310.0
@@ -113,39 +114,24 @@ def tuya_headers(method, path, body="", access_token=""):
     return headers
 
 def control_tuya_thermostat(turn_on: bool):
-        endpoints = [
-        "".join(["https", "://", "openapi", ".", "tuyaeu", ".", "com"]),
-    ]
     token_path = "/v1.0/token?grant_type=1"
-    access_token = None
-    active_ep = None
-    last_err = None
+    token_res = requests.get(
+        TUYA_ENDPOINT + token_path,
+        headers=tuya_headers("GET", token_path),
+        timeout=15,
+    ).json()
 
-    for ep in endpoints:
-        try:
-            token_res = requests.get(
-                ep + token_path,
-                headers=tuya_headers("GET", token_path),
-                timeout=15,
-            ).json()
-            if token_res.get("success"):
-                access_token = token_res["result"]["access_token"]
-                active_ep = ep
-                print(f"Tuya сервер холбогдлоо: {ep}")
-                break
-            last_err = f"{ep} -> {token_res}"
-        except Exception as e:
-            last_err = f"{ep} -> {e}"
+    if not token_res.get("success"):
+        raise Exception(f"Tuya Token алдаа: {token_res}")
 
-    if not access_token:
-        raise Exception(f"Tuya Token алдаа (TUYA_ACCESS_ID / SECRET-ээ шалгана уу): {last_err}")
+    access_token = token_res["result"]["access_token"]
 
     cmd_path = f"/v1.0/iot-03/devices/{TUYA_DEVICE_ID}/commands"
     res = {}
     for code_name in ["switch", "Power", "switch_1"]:
         body = f'{{"commands": [{{"code": "{code_name}", "value": {str(turn_on).lower()}}}]}}'
         res = requests.post(
-            active_ep + cmd_path,
+            TUYA_ENDPOINT + cmd_path,
             headers=tuya_headers("POST", cmd_path, body, access_token),
             data=body,
             timeout=15,
