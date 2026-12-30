@@ -69,14 +69,13 @@ def get_smartess_data():
     )
 
     pv_voltage, pv_power, bat_capacity = 0.0, 0.0, 0.0
-    out_power, load_percent = 0.0, 0.0
+    out_power, load_percent, bat_charge_a = 0.0, 0.0, 0.0
 
     for item in data_res["dat"]:
         title = item.get("title", "").lower()
         raw_val = str(item.get("val", "0"))
-        print(f"FIELD: {item.get('title')} = {raw_val}")
         try:
-            num_val = float(raw_val.replace("V", "").replace("%", "").replace("W", "").replace("kW", "").strip())
+            num_val = float(raw_val.replace("V", "").replace("%", "").replace("W", "").replace("kW", "").replace("A", "").strip())
             if "kw" in raw_val.lower():
                 num_val *= 1000.0
         except ValueError:
@@ -88,12 +87,14 @@ def get_smartess_data():
             pv_power = num_val
         elif "battery" in title and "capacity" in title:
             bat_capacity = num_val
+        elif "battery charging current" in title:
+            bat_charge_a = num_val
         elif ("output" in title or "ac" in title or "load" in title) and "power" in title and "apparent" not in title:
             out_power = num_val
         elif "load" in title and ("percent" in title or "ratio" in title or "%" in raw_val):
             load_percent = num_val
 
-    return pv_voltage, pv_power, bat_capacity, out_power, load_percent
+    return pv_voltage, pv_power, bat_capacity, out_power, load_percent, bat_charge_a
 
 def tuya_headers(method, path, body="", access_token=""):
     t = str(int(time.time() * 1000))
@@ -121,7 +122,7 @@ def control_tuya_thermostat(turn_on: bool):
 
 def main():
     cfg = load_config()
-    pv_v, pv_w, bat_pct, out_w, load_pct = get_smartess_data()
+    pv_v, pv_w, bat_pct, out_w, load_pct, bat_a = get_smartess_data()
     mode = cfg.get("mode", "auto")
 
     if mode == "manual_on":
@@ -146,6 +147,7 @@ def main():
         "pv_voltage": pv_v,
         "pv_power": pv_w,
         "bat_capacity": bat_pct,
+        "bat_charge_a": bat_a,
         "out_power": out_w,
         "load_percent": load_pct,
         "heater_on": turn_on,
