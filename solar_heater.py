@@ -2,15 +2,16 @@ import os
 import time
 import hashlib
 import hmac
+from urllib.parse import quote
 import requests
 
-SMARTESS_USER = os.environ["SMARTESS_USER"]
-SMARTESS_PASS = os.environ["SMARTESS_PASS"]
+SMARTESS_USER = os.environ["SMARTESS_USER"].strip()
+SMARTESS_PASS = os.environ["SMARTESS_PASS"].strip()
 DATALOGGER_PN = "I20000245105809104194401"
 
-TUYA_ACCESS_ID = os.environ["TUYA_ACCESS_ID"]
-TUYA_ACCESS_SECRET = os.environ["TUYA_ACCESS_SECRET"]
-TUYA_DEVICE_ID = os.environ["TUYA_DEVICE_ID"]
+TUYA_ACCESS_ID = os.environ["TUYA_ACCESS_ID"].strip()
+TUYA_ACCESS_SECRET = os.environ["TUYA_ACCESS_SECRET"].strip()
+TUYA_DEVICE_ID = os.environ["TUYA_DEVICE_ID"].strip()
 TUYA_ENDPOINT = "".join(["https", "://", "openapi", ".", "tuyaeu", ".", "com"])
 
 PV_ON_VOLTAGE = 310.0
@@ -18,24 +19,49 @@ PV_OFF_VOLTAGE = 310.0
 BAT_MIN_PERCENT = 30.0
 
 def get_smartess_data():
-    base_url = "".join(["https", "://", "web", ".", "dessmonitor", ".", "com", "/public/"])
-    salt = str(int(time.time() * 1000))
-    action = f"&action=authSource&usr={SMARTESS_USER}&company-key=bnrl_frRFjEz8Mkn"
-
+    servers = [
+        "".join(["https", "://", "web", ".", "dessmonitor", ".", "com", "/public/"]),
+        "".join(["https", "://", "api", ".", "dessmonitor", ".", "com", "/public/"]),
+        "".join(["https", "://", "web", ".", "shinemonitor", ".", "com", "/public/"]),
+    ]
     pwd_sha1 = hashlib.sha1(SMARTESS_PASS.encode("utf-8")).hexdigest()
-    sign = hashlib.sha1((salt + pwd_sha1 + action).encode("utf-8")).hexdigest()
+    usr_encoded = quote(SMARTESS_USER)
 
-    res = requests.get(f"{base_url}?sign={sign}&salt={salt}{action}", timeout=15).json()
-    if res.get("err") != 0:
-        raise Exception(f"SmartESS нэвтрэх алдаа: {res}")
+    token = None
+    secret = None
+    active_url = None
+    last_err = None
 
-    token = res["dat"]["token"]
-    secret = res["dat"]["secret"]
+    for base_url in servers:
+        for act_name, extra in [
+            ("authSource", "&company-key=bnrl_frRFjEz8Mkn"),
+            ("auth", ""),
+        ]:
+            salt = str(int(time.time() * 1000))
+            action_raw = f"&action={act_name}&usr={SMARTESS_USER}{extra}"
+            action_url = f"&action={act_name}&usr={usr_encoded}{extra}"
+            sign = hashlib.sha1((salt + pwd_sha1 + action_raw).encode("utf-8")).hexdigest()
+
+            try:
+                res = requests.get(f"{base_url}?sign={sign}&salt={salt}{action_url}", timeout=15).json()
+                if res.get("err") == 0:
+                    token = res["dat"]["token"]
+                    secret = res["dat"]["secret"]
+                    active_url = base_url
+                    break
+                last_err = f"{base_url} ({act_name}) -> {res}"
+            except Exception as e:
+                last_err = f"{base_url} ({act_name}) -> {e}"
+        if token:
+            break
+
+    if not token:
+        raise Exception(f"SmartESS нэвтэрч чадсангүй: {last_err}")
 
     salt_dev = str(int(time.time() * 1000))
     action_dev = f"&action=queryDevices&pn={DATALOGGER_PN}"
     sign_dev = hashlib.sha1((salt_dev + secret + token + action_dev).encode("utf-8")).hexdigest()
-    dev_res = requests.get(f"{base_url}?sign={sign_dev}&salt={salt_dev}&token={token}{action_dev}", timeout=15).json()
+    dev_res = requests.get(f"{active_url}?sign={sign_dev}&salt={salt_dev}&token={token}{action_dev}", timeout=15).json()
 
     if dev_res.get("err") != 0 or not dev_res.get("dat", {}).get("device"):
         raise Exception(f"Төхөөрөмж олдсонгүй: {dev_res}")
@@ -49,7 +75,7 @@ def get_smartess_data():
     action2 = f"&action=queryDeviceLastData&pn={DATALOGGER_PN}&devcode={devcode}&sn={sn}&devaddr={devaddr}"
     sign2 = hashlib.sha1((salt2 + secret + token + action2).encode("utf-8")).hexdigest()
 
-    data_res = requests.get(f"{base_url}?sign={sign2}&salt={salt2}&token={token}{action2}", timeout=15).json()
+    data_res = requests.get(f"{active_url}?sign={sign2}&salt={salt2}&token={token}{action2}", timeout=15).json()
     if data_res.get("err") != 0:
         raise Exception(f"Өгөгдөл татах алдаа: {data_res}")
 
