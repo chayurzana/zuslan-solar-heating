@@ -108,6 +108,7 @@ async function loadAll() {
       if (cfg.target_temp != null) document.getElementById("targetTemp").value = cfg.target_temp;
       document.getElementById("pvOn").value = cfg.pv_on_voltage || 310;
       document.getElementById("batMin").value = cfg.bat_min_percent || 30;
+      document.getElementById("pvDrop").value = cfg.pv_drop_percent ?? 10;
     }
   } catch (e) { console.error(e); }
 }
@@ -118,7 +119,8 @@ async function saveConfig() {
     target_temp: Number(document.getElementById("targetTemp").value),
     pv_on_voltage: Number(document.getElementById("pvOn").value),
     pv_off_voltage: Number(document.getElementById("pvOn").value),
-    bat_min_percent: Number(document.getElementById("batMin").value)
+    bat_min_percent: Number(document.getElementById("batMin").value),
+    pv_drop_percent: Number(document.getElementById("pvDrop").value)
   };
   const content = btoa(unescape(encodeURIComponent(JSON.stringify(newCfg, null, 2))));
   const res = await ghFetch("/contents/config.json", {
