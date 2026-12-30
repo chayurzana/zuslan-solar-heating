@@ -20,7 +20,7 @@ def load_config():
         with open("config.json", "r", encoding="utf-8") as f:
             return json.load(f)
     except Exception:
-        return {"pv_on_voltage": 310, "pv_off_voltage": 310, "bat_min_percent": 30, "mode": "auto"}
+        return {"pv_on_voltage": 310, "pv_off_voltage": 310, "bat_min_percent": 30, "target_temp": 22, "mode": "auto"}
 
 def call_dess_api(base_url, token, secret, action_str):
     salt = str(int(time.time() * 1000))
@@ -107,23 +107,60 @@ def tuya_headers(method, path, body="", access_token=""):
         headers["access_token"] = access_token
     return headers
 
-def control_tuya_thermostat(turn_on: bool):
+def control_tuya_thermostat(turn_on: bool, target_temp: float = None):
     token_path = "/v1.0/token?grant_type=1"
     token_res = requests.get(TUYA_ENDPOINT + token_path, headers=tuya_headers("GET", token_path), timeout=15).json()
     access_token = token_res["result"]["access_token"]
 
+    # 1. Термостатын одоогийн төлөв болон температурыг унших
+    status_path = f"/v1.0/iot-03/devices/{TUYA_DEVICE_ID}/status"
+    st_res = requests.get(TUYA_ENDPOINT + status_path, headers=tuya_headers("GET", status_path, "", access_token), timeout=15).json()
+
+    cur_temp = None
+    set_temp = None
+    set_code = "temp_set"
+    scale_10 = False
+
+    if st_res.get("success"):
+        for item in st_res.get("result", []):
+            c = item.get("code", "")
+            v = item.get("value")
+            if isinstance(v, (int, float)):
+                if c in ["temp_current", "current_temp", "va_temperature"]:
+                    cur_temp = v / 10.0 if v > 60 else float(v)
+                elif c in ["temp_set", "set_temp", "target_temp"]:
+                    set_code = c
+                    if v > 60:
+                        scale_10 = True
+                        set_temp = v / 10.0
+                    else:
+                        set_temp = float(v)
+
+    # 2. Асаах / унтраах команд илгээх
     cmd_path = f"/v1.0/iot-03/devices/{TUYA_DEVICE_ID}/commands"
     for code_name in ["switch", "Power", "switch_1"]:
         body = f'{{"commands": [{{"code": "{code_name}", "value": {str(turn_on).lower()}}}]}}'
         res = requests.post(TUYA_ENDPOINT + cmd_path, headers=tuya_headers("POST", cmd_path, body, access_token), data=body, timeout=15).json()
         if res.get("success"):
-            return True
-    return False
+            break
+
+    # 3. Хэрэв хүссэн температур өөрчлөгдсөн бол шинэчлэх
+    if target_temp is not None:
+        t_val = int(round(target_temp * 10)) if scale_10 else int(round(target_temp))
+        for t_code in [set_code, "temp_set", "set_temp"]:
+            t_body = f'{{"commands": [{{"code": "{t_code}", "value": {t_val}}}]}}'
+            t_res = requests.post(TUYA_ENDPOINT + cmd_path, headers=tuya_headers("POST", cmd_path, t_body, access_token), data=t_body, timeout=15).json()
+            if t_res.get("success"):
+                set_temp = float(target_temp)
+                break
+
+    return cur_temp, set_temp
 
 def main():
     cfg = load_config()
     pv_v, pv_w, bat_pct, out_w, load_pct, bat_a = get_smartess_data()
     mode = cfg.get("mode", "auto")
+    target_temp = cfg.get("target_temp")
 
     if mode == "manual_on":
         turn_on = True
@@ -139,7 +176,7 @@ def main():
             turn_on = False
             reason = "Автомат: Босго хүрээгүй"
 
-    control_tuya_thermostat(turn_on)
+    cur_temp, set_temp = control_tuya_thermostat(turn_on, float(target_temp) if target_temp is not None else None)
 
     ub_tz = timezone(timedelta(hours=8))
     status = {
@@ -150,6 +187,8 @@ def main():
         "bat_charge_a": bat_a,
         "out_power": out_w,
         "load_percent": load_pct,
+        "cur_temp": cur_temp,
+        "set_temp": set_temp,
         "heater_on": turn_on,
         "mode": mode,
         "reason": reason
