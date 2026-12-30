@@ -9,16 +9,16 @@
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; }
     .card { background: #1e293b; border-radius: 16px; padding: 18px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
-    h1 { font-size: 20px; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .header-right { display: flex; align-items: center; gap: 8px; }
-    .btn-refresh { background: #334155; color: #f8fafc; border: none; border-radius: 10px; padding: 6px 10px; font-size: 16px; cursor: pointer; margin: 0; width: auto; }
-    .badge { padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; }
+    h1 { font-size: 19px; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .hdr-right { display: flex; align-items: center; gap: 8px; }
+    .refresh-btn { background: #334155; color: #fff; border: none; border-radius: 10px; padding: 6px 10px; font-size: 15px; cursor: pointer; width: auto; margin: 0; }
+    .badge { padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
     .on { background: #16a34a; color: #fff; }
     .off { background: #dc2626; color: #fff; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .stat { background: #0f172a; padding: 12px; border-radius: 12px; text-align: center; }
-    .stat-val { font-size: 24px; font-weight: 700; color: #38bdf8; }
-    .stat-lbl { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .stat { background: #0f172a; padding: 12px 6px; border-radius: 12px; text-align: center; }
+    .stat-val { font-size: 20px; font-weight: 700; color: #38bdf8; }
+    .stat-lbl { font-size: 11px; color: #94a3b8; margin-top: 4px; }
     label { display: block; font-size: 13px; color: #cbd5e1; margin: 10px 0 4px; }
     input, select { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 16px; }
     button { width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 10px; }
@@ -31,14 +31,15 @@
   <div class="card">
     <h1>
       <span>Зуслан Халаалт</span>
-      <span class="header-right">
-        <button class="btn-refresh" id="refBtn" onclick="manualRefresh()" title="Сэргээх">🔄</button>
+      <div class="hdr-right">
+        <button class="refresh-btn" onclick="manualRefresh()" id="refBtn">🔄</button>
         <span id="heaterBadge" class="badge off">УНТАРСАН</span>
-      </span>
+      </div>
     </h1>
     <div class="grid">
-      <div class="stat"><div class="stat-val" id="pvVal">-- V</div><div class="stat-lbl">Нарны хүчдэл</div></div>
-      <div class="stat"><div class="stat-val" id="batVal">-- %</div><div class="stat-lbl">Батерей цэнэг</div></div>
+      <div class="stat"><div class="stat-val" id="pvVal">-- V</div><div class="stat-lbl">Хүчдэл (V)</div></div>
+      <div class="stat"><div class="stat-val" id="pwVal">-- W</div><div class="stat-lbl">Чадал (W)</div></div>
+      <div class="stat"><div class="stat-val" id="batVal">-- %</div><div class="stat-lbl">Батерей (%)</div></div>
     </div>
     <div class="small" id="updatedAt">Шинэчлэгдсэн: --</div>
     <div class="small" id="reasonTxt"></div>
@@ -87,7 +88,7 @@
       const btn = document.getElementById("refBtn");
       btn.innerText = "⏳";
       await loadAll();
-      btn.innerText = "🔄";
+      setTimeout(() => { btn.innerText = "🔄"; }, 500);
     }
 
     async function loadAll() {
@@ -99,6 +100,7 @@
           const stData = await stRes.json();
           const st = JSON.parse(decodeURIComponent(escape(atob(stData.content))));
           document.getElementById("pvVal").innerText = st.pv_voltage + " V";
+          document.getElementById("pwVal").innerText = (st.pv_power ?? 0) + " W";
           document.getElementById("batVal").innerText = st.bat_capacity + " %";
           document.getElementById("updatedAt").innerText = "Шинэчлэгдсэн: " + st.updated_at;
           document.getElementById("reasonTxt").innerText = st.reason;
@@ -142,7 +144,7 @@
         method: "POST",
         body: JSON.stringify({ ref: "main" })
       });
-      if (res.ok) alert("Шалгах команд илгээлээ! 20 секундийн дараа дээд талын 🔄 товчийг дарна уу.");
+      if (res.ok) alert("Шалгах команд илгээлээ! 20 секундийн дараа 🔄 товч дарна уу.");
     }
 
     loadAll();
