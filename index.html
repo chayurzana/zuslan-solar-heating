@@ -47,7 +47,10 @@
       <input type="number" id="pvOn" value="310" />
       <label>Батерейны доод хязгаар (%)</label>
       <input type="number" id="batMin" value="30" />
-            <label>Нар гаралтаас бага байх зөрүү (%)</label>
+      <label>Халаалтын чадал (W)</label>
+      <input type="number" id="heaterWatt" value="2000" step="100" />
+
+            <label>Нарны чадал гаралтын чадлаас бага байх зөрүү (%)</label>
       <input type="number" id="pvDrop" value="10" min="0" max="90" />
       <button class="action-btn btn-primary" onclick="saveConfig()">💾 Тохиргоо хадгалах</button>
     </div>
@@ -82,7 +85,7 @@
   </div>
 
     <script src="house.js?v=10"></script>
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=11"></script>
   <script src="charts.js?v=8"></script>
 
 </body>
