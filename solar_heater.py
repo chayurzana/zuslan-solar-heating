@@ -7,7 +7,6 @@ import requests
 
 SMARTESS_USER = os.environ["SMARTESS_USER"].strip()
 SMARTESS_PASS = os.environ["SMARTESS_PASS"].strip()
-DATALOGGER_PN = "I20000245105809104194401"
 
 TUYA_ACCESS_ID = os.environ["TUYA_ACCESS_ID"].strip()
 TUYA_ACCESS_SECRET = os.environ["TUYA_ACCESS_SECRET"].strip()
@@ -18,78 +17,60 @@ PV_ON_VOLTAGE = 310.0
 PV_OFF_VOLTAGE = 310.0
 BAT_MIN_PERCENT = 30.0
 
-def get_smartess_data():
-    servers = [
-        "".join(["https", "://", "web", ".", "dessmonitor", ".", "com", "/public/"]),
-        "".join(["https", "://", "api", ".", "dessmonitor", ".", "com", "/public/"]),
-        "".join(["https", "://", "web", ".", "shinemonitor", ".", "com", "/public/"]),
-    ]
-    pwd_sha1 = hashlib.sha1(SMARTESS_PASS.encode("utf-8")).hexdigest()
+def call_dess_api(base_url, token, secret, action_str):
+    salt = str(int(time.time() * 1000))
+    sign = hashlib.sha1((salt + secret + token + action_str).encode("utf-8")).hexdigest()
+    return requests.get(f"{base_url}?sign={sign}&salt={salt}&token={token}{action_str}", timeout=15).json()
 
-    # Имэйлийг анхны хэлбэр болон бүх үсгийг жижиг болгосон хэлбэрээр шалгана
-    user_variants = list(dict.fromkeys([SMARTESS_USER, SMARTESS_USER.lower()]))
-    # SmartESS болон DessMonitor-ийн түгээмэл company-key түлхүүрүүд
-    company_keys = [
-        "bnrl_frRFjEz8Mkn",
-        "eybond_sn_1",
-        "smartess",
-    ]
+def get_smartess_data():
+    base_url = "".join(["https", "://", "web", ".", "dessmonitor", ".", "com", "/public/"])
+    pwd_sha1 = hashlib.sha1(SMARTESS_PASS.encode("utf-8")).hexdigest()
 
     token = None
     secret = None
-    active_url = None
-    errors = []
-
-    for base_url in servers:
-        for usr in user_variants:
-            usr_enc = quote(usr)
-            for act_name in ["authSource", "authEmail"]:
-                for ckey in company_keys:
-                    salt = str(int(time.time() * 1000))
-                    extra = f"&source=1&company-key={ckey}"
-                    action_raw = f"&action={act_name}&usr={usr}{extra}"
-                    action_url = f"&action={act_name}&usr={usr_enc}{extra}"
-                    sign = hashlib.sha1((salt + pwd_sha1 + action_raw).encode("utf-8")).hexdigest()
-
-                    try:
-                        res = requests.get(f"{base_url}?sign={sign}&salt={salt}{action_url}", timeout=15).json()
-                        if res.get("err") == 0:
-                            token = res["dat"]["token"]
-                            secret = res["dat"]["secret"]
-                            active_url = base_url
-                            print(f"SmartESS амжилттай нэвтэрлээ: {base_url} ({act_name}, {ckey})")
-                            break
-                        errors.append(f"{act_name}/{ckey}:{res.get('desc')}")
-                    except Exception as e:
-                        errors.append(str(e))
-                if token:
-                    break
-            if token:
-                break
-        if token:
+    for usr in list(dict.fromkeys([SMARTESS_USER, SMARTESS_USER.lower()])):
+        salt = str(int(time.time() * 1000))
+        extra = "&source=1&company-key=bnrl_frRFjEz8Mkn"
+        action_raw = f"&action=authSource&usr={usr}{extra}"
+        action_url = f"&action=authSource&usr={quote(usr)}{extra}"
+        sign = hashlib.sha1((salt + pwd_sha1 + action_raw).encode("utf-8")).hexdigest()
+        res = requests.get(f"{base_url}?sign={sign}&salt={salt}{action_url}", timeout=15).json()
+        if res.get("err") == 0:
+            token = res["dat"]["token"]
+            secret = res["dat"]["secret"]
             break
 
     if not token:
-        raise Exception("SmartESS нэвтэрч чадсангүй: " + ", ".join(errors[:6]))
+        raise Exception("SmartESS нэвтэрч чадсангүй.")
 
-    salt_dev = str(int(time.time() * 1000))
-    action_dev = f"&action=queryDevices&pn={DATALOGGER_PN}"
-    sign_dev = hashlib.sha1((salt_dev + secret + token + action_dev).encode("utf-8")).hexdigest()
-    dev_res = requests.get(f"{active_url}?sign={sign_dev}&salt={salt_dev}&token={token}{action_dev}", timeout=15).json()
+    # Бүртгэл дээрх бүх төхөөрөмжийг webQueryDeviceEs эсвэл queryPlants-аар олох
+    dev_info = None
+    dev_res = call_dess_api(base_url, token, secret, "&action=webQueryDeviceEs&page=0&pagesize=20")
+    if dev_res.get("err") == 0 and dev_res.get("dat", {}).get("device"):
+        dev_info = dev_res["dat"]["device"][0]
+    else:
+        plants_res = call_dess_api(base_url, token, secret, "&action=queryPlants&page=0&pagesize=20")
+        if plants_res.get("err") == 0 and plants_res.get("dat", {}).get("plant"):
+            pid = plants_res["dat"]["plant"][0]["pid"]
+            p_devs = call_dess_api(base_url, token, secret, f"&action=queryPlantDevice&plantid={pid}&page=0&pagesize=20")
+            if p_devs.get("err") == 0 and p_devs.get("dat", {}).get("device"):
+                dev_info = p_devs["dat"]["device"][0]
 
-    if dev_res.get("err") != 0 or not dev_res.get("dat", {}).get("device"):
-        raise Exception(f"Төхөөрөмж олдсонгүй: {dev_res}")
+    if not dev_info:
+        raise Exception(f"Төхөөрөмжийн жагсаалт хоосон байна: {dev_res}")
 
-    dev_info = dev_res["dat"]["device"][0]
+    pn = dev_info["pn"]
     devcode = dev_info["devcode"]
     devaddr = dev_info["devaddr"]
     sn = dev_info["sn"]
+    print(f"Төхөөрөмж олдлоо -> PN: {pn}, SN: {sn}, devcode: {devcode}")
 
-    salt2 = str(int(time.time() * 1000))
-    action2 = f"&action=queryDeviceLastData&pn={DATALOGGER_PN}&devcode={devcode}&sn={sn}&devaddr={devaddr}"
-    sign2 = hashlib.sha1((salt2 + secret + token + action2).encode("utf-8")).hexdigest()
-
-    data_res = requests.get(f"{active_url}?sign={sign2}&salt={salt2}&token={token}{action2}", timeout=15).json()
+    data_res = call_dess_api(
+        base_url,
+        token,
+        secret,
+        f"&action=queryDeviceLastData&pn={pn}&devcode={devcode}&sn={sn}&devaddr={devaddr}",
+    )
     if data_res.get("err") != 0:
         raise Exception(f"Өгөгдөл татах алдаа: {data_res}")
 
