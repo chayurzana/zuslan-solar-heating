@@ -1,0 +1,30 @@
+name: Solar Heating Automation
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+jobs:
+  run-automation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Кодыг татах
+        uses: actions/checkout@v4
+
+      - name: Python тохируулах
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Шаардлагатай сан суулгах
+        run: pip install requests
+
+      - name: Скрипт ажиллуулах
+        env:
+          SMARTESS_USER: ${{ secrets.SMARTESS_USER }}
+          SMARTESS_PASS: ${{ secrets.SMARTESS_PASS }}
+          TUYA_ACCESS_ID: ${{ secrets.TUYA_ACCESS_ID }}
+          TUYA_ACCESS_SECRET: ${{ secrets.TUYA_ACCESS_SECRET }}
+          TUYA_DEVICE_ID: ${{ secrets.TUYA_DEVICE_ID }}
+        run: python solar_heater.py
