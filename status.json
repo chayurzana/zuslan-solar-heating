@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-30 13:45:30",
+  "updated_at": "2026-12-30 13:46:36",
   "pv_voltage": 398.5,
   "pv_power": 3850.0,
   "bat_capacity": 88.0,
   "bat_charge_a": 32.0,
   "out_power": 2025.0,
   "load_percent": 32.0,
-  "cur_temp": 5.6,
+  "cur_temp": 5.4,
   "set_temp": 23.0,
   "heater_on": true,
-  "mode": "manual_on",
-  "reason": "Гараар асаасан горим"
+  "mode": "auto",
+  "reason": "Автомат: PV >= 310V ба Батерей >= 50%"
 }
