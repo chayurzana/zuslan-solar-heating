@@ -1,7 +1,9 @@
 import os
+import json
 import time
 import hashlib
 import hmac
+from datetime import datetime, timezone, timedelta
 from urllib.parse import quote
 import requests
 
@@ -13,9 +15,12 @@ TUYA_ACCESS_SECRET = os.environ["TUYA_ACCESS_SECRET"].strip()
 TUYA_DEVICE_ID = os.environ["TUYA_DEVICE_ID"].strip()
 TUYA_ENDPOINT = "".join(["https", "://", "openapi", ".", "tuyaeu", ".", "com"])
 
-PV_ON_VOLTAGE = 310.0
-PV_OFF_VOLTAGE = 310.0
-BAT_MIN_PERCENT = 30.0
+def load_config():
+    try:
+        with open("config.json", "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {"pv_on_voltage": 310, "pv_off_voltage": 310, "bat_min_percent": 30, "mode": "auto"}
 
 def call_dess_api(base_url, token, secret, action_str):
     salt = str(int(time.time() * 1000))
@@ -56,101 +61,87 @@ def get_smartess_data():
                 dev_info = p_devs["dat"]["device"][0]
 
     if not dev_info:
-        raise Exception(f"Төхөөрөмжийн жагсаалт хоосон байна: {dev_res}")
-
-    pn = dev_info["pn"]
-    devcode = dev_info["devcode"]
-    devaddr = dev_info["devaddr"]
-    sn = dev_info["sn"]
-    print(f"Төхөөрөмж олдлоо -> PN: {pn}, SN: {sn}, devcode: {devcode}")
+        raise Exception("Төхөөрөмж олдсонгүй.")
 
     data_res = call_dess_api(
-        base_url,
-        token,
-        secret,
-        f"&action=queryDeviceLastData&pn={pn}&devcode={devcode}&sn={sn}&devaddr={devaddr}",
+        base_url, token, secret,
+        f"&action=queryDeviceLastData&pn={dev_info['pn']}&devcode={dev_info['devcode']}&sn={dev_info['sn']}&devaddr={dev_info['devaddr']}",
     )
-    if data_res.get("err") != 0:
-        raise Exception(f"Өгөгдөл татах алдаа: {data_res}")
 
-    pv_voltage = 0.0
-    bat_capacity = 0.0
-
+    pv_voltage, pv_power, bat_capacity = 0.0, 0.0, 0.0
     for item in data_res["dat"]:
         title = item.get("title", "").lower()
-        val = item.get("val", "0")
         try:
-            num_val = float(str(val).replace("V", "").replace("%", "").strip())
+            num_val = float(str(item.get("val", "0")).replace("V", "").replace("%", "").replace("W", "").strip())
         except ValueError:
             continue
-
         if "pv" in title and "volt" in title:
             pv_voltage = num_val
+        elif "pv" in title and "power" in title:
+            pv_power = num_val
         elif "battery" in title and "capacity" in title:
             bat_capacity = num_val
 
-    return pv_voltage, bat_capacity
+    return pv_voltage, pv_power, bat_capacity
 
 def tuya_headers(method, path, body="", access_token=""):
     t = str(int(time.time() * 1000))
     content_hash = hashlib.sha256(body.encode("utf-8")).hexdigest()
     string_to_sign = f"{method}\n{content_hash}\n\n{path}"
     sign_str = TUYA_ACCESS_ID + access_token + t + string_to_sign
-    sign = hmac.new(
-        TUYA_ACCESS_SECRET.encode("utf-8"),
-        sign_str.encode("utf-8"),
-        hashlib.sha256,
-    ).hexdigest().upper()
-
-    headers = {
-        "client_id": TUYA_ACCESS_ID,
-        "sign": sign,
-        "t": t,
-        "sign_method": "HMAC-SHA256",
-        "Content-Type": "application/json",
-    }
+    sign = hmac.new(TUYA_ACCESS_SECRET.encode("utf-8"), sign_str.encode("utf-8"), hashlib.sha256).hexdigest().upper()
+    headers = {"client_id": TUYA_ACCESS_ID, "sign": sign, "t": t, "sign_method": "HMAC-SHA256", "Content-Type": "application/json"}
     if access_token:
         headers["access_token"] = access_token
     return headers
 
 def control_tuya_thermostat(turn_on: bool):
     token_path = "/v1.0/token?grant_type=1"
-    token_res = requests.get(
-        TUYA_ENDPOINT + token_path,
-        headers=tuya_headers("GET", token_path),
-        timeout=15,
-    ).json()
-
-    if not token_res.get("success"):
-        raise Exception(f"Tuya Token алдаа: {token_res}")
-
+    token_res = requests.get(TUYA_ENDPOINT + token_path, headers=tuya_headers("GET", token_path), timeout=15).json()
     access_token = token_res["result"]["access_token"]
 
     cmd_path = f"/v1.0/iot-03/devices/{TUYA_DEVICE_ID}/commands"
-    res = {}
     for code_name in ["switch", "Power", "switch_1"]:
         body = f'{{"commands": [{{"code": "{code_name}", "value": {str(turn_on).lower()}}}]}}'
-        res = requests.post(
-            TUYA_ENDPOINT + cmd_path,
-            headers=tuya_headers("POST", cmd_path, body, access_token),
-            data=body,
-            timeout=15,
-        ).json()
+        res = requests.post(TUYA_ENDPOINT + cmd_path, headers=tuya_headers("POST", cmd_path, body, access_token), data=body, timeout=15).json()
         if res.get("success"):
-            print(f"Tuya команд ({code_name} -> {'ON' if turn_on else 'OFF'}) амжилттай:", res)
-            return
-    raise Exception(f"Tuya команд амжилтгүй боллоо: {res}")
+            return True
+    return False
 
 def main():
-    pv_v, bat_pct = get_smartess_data()
-    print(f"Одоогийн төлөв -> PV Voltage: {pv_v}V | Battery: {bat_pct}%")
+    cfg = load_config()
+    pv_v, pv_w, bat_pct = get_smartess_data()
+    mode = cfg.get("mode", "auto")
 
-    if pv_v >= PV_ON_VOLTAGE and bat_pct >= BAT_MIN_PERCENT:
-        print("Нөхцөл хангагдлаа -> Халаалтыг АСААЖ байна...")
-        control_tuya_thermostat(True)
+    if mode == "manual_on":
+        turn_on = True
+        reason = "Гараар асаасан горим"
+    elif mode == "manual_off":
+        turn_on = False
+        reason = "Гараар унтраасан горим"
     else:
-        print("Босго хүрэхгүй байна -> Халаалтыг УНТРААЖ байна...")
-        control_tuya_thermostat(False)
+        if pv_v >= float(cfg["pv_on_voltage"]) and bat_pct >= float(cfg["bat_min_percent"]):
+            turn_on = True
+            reason = f"Автомат: PV >= {cfg['pv_on_voltage']}V ба Батерей >= {cfg['bat_min_percent']}%"
+        else:
+            turn_on = False
+            reason = "Автомат: Босго хүрээгүй"
+
+    control_tuya_thermostat(turn_on)
+
+    ub_tz = timezone(timedelta(hours=8))
+    status = {
+        "updated_at": datetime.now(ub_tz).strftime("%Y-%m-%d %H:%M:%S"),
+        "pv_voltage": pv_v,
+        "pv_power": pv_w,
+        "bat_capacity": bat_pct,
+        "heater_on": turn_on,
+        "mode": mode,
+        "reason": reason
+    }
+    with open("status.json", "w", encoding="utf-8") as f:
+        json.dump(status, f, ensure_ascii=False, indent=2)
+    print("Төлөв шинэчлэгдлээ:", status)
 
 if __name__ == "__main__":
     main()
