@@ -25,7 +25,15 @@ def get_smartess_data():
         "".join(["https", "://", "web", ".", "shinemonitor", ".", "com", "/public/"]),
     ]
     pwd_sha1 = hashlib.sha1(SMARTESS_PASS.encode("utf-8")).hexdigest()
-    usr_encoded = quote(SMARTESS_USER)
+
+    # Имэйлийг анхны хэлбэр болон бүх үсгийг жижиг болгосон хэлбэрээр шалгана
+    user_variants = list(dict.fromkeys([SMARTESS_USER, SMARTESS_USER.lower()]))
+    # SmartESS болон DessMonitor-ийн түгээмэл company-key түлхүүрүүд
+    company_keys = [
+        "bnrl_frRFjEz8Mkn",
+        "eybond_sn_1",
+        "smartess",
+    ]
 
     token = None
     secret = None
@@ -33,30 +41,36 @@ def get_smartess_data():
     errors = []
 
     for base_url in servers:
-        for extra in [
-            "&source=1&company-key=bnrl_frRFjEz8Mkn",
-            "&source=1",
-        ]:
-            salt = str(int(time.time() * 1000))
-            action_raw = f"&action=authSource&usr={SMARTESS_USER}{extra}"
-            action_url = f"&action=authSource&usr={usr_encoded}{extra}"
-            sign = hashlib.sha1((salt + pwd_sha1 + action_raw).encode("utf-8")).hexdigest()
+        for usr in user_variants:
+            usr_enc = quote(usr)
+            for act_name in ["authSource", "authEmail"]:
+                for ckey in company_keys:
+                    salt = str(int(time.time() * 1000))
+                    extra = f"&source=1&company-key={ckey}"
+                    action_raw = f"&action={act_name}&usr={usr}{extra}"
+                    action_url = f"&action={act_name}&usr={usr_enc}{extra}"
+                    sign = hashlib.sha1((salt + pwd_sha1 + action_raw).encode("utf-8")).hexdigest()
 
-            try:
-                res = requests.get(f"{base_url}?sign={sign}&salt={salt}{action_url}", timeout=15).json()
-                if res.get("err") == 0:
-                    token = res["dat"]["token"]
-                    secret = res["dat"]["secret"]
-                    active_url = base_url
+                    try:
+                        res = requests.get(f"{base_url}?sign={sign}&salt={salt}{action_url}", timeout=15).json()
+                        if res.get("err") == 0:
+                            token = res["dat"]["token"]
+                            secret = res["dat"]["secret"]
+                            active_url = base_url
+                            print(f"SmartESS амжилттай нэвтэрлээ: {base_url} ({act_name}, {ckey})")
+                            break
+                        errors.append(f"{act_name}/{ckey}:{res.get('desc')}")
+                    except Exception as e:
+                        errors.append(str(e))
+                if token:
                     break
-                errors.append(f"{base_url} ({extra}) -> {res}")
-            except Exception as e:
-                errors.append(f"{base_url} ({extra}) -> {e}")
+            if token:
+                break
         if token:
             break
 
     if not token:
-        raise Exception("SmartESS нэвтэрч чадсангүй: " + " | ".join(errors))
+        raise Exception("SmartESS нэвтэрч чадсангүй: " + ", ".join(errors[:6]))
 
     salt_dev = str(int(time.time() * 1000))
     action_dev = f"&action=queryDevices&pn={DATALOGGER_PN}"
