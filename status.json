@@ -1,11 +1,13 @@
 {
-  "updated_at": "2026-12-30 13:23:45",
+  "updated_at": "2026-12-30 13:27:47",
   "pv_voltage": 404.5,
   "pv_power": 3934.0,
   "bat_capacity": 77.0,
   "bat_charge_a": 34.0,
   "out_power": 2017.0,
   "load_percent": 32.0,
+  "cur_temp": 46.0,
+  "set_temp": 25.0,
   "heater_on": true,
   "mode": "auto",
   "reason": "Автомат: PV >= 310V ба Батерей >= 50%"
