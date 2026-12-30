@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-30 15:41:25",
-  "pv_voltage": 350.1,
-  "pv_power": 515.0,
-  "bat_capacity": 89.0,
+  "updated_at": "2026-12-30 15:46:15",
+  "pv_voltage": 349.1,
+  "pv_power": 482.0,
+  "bat_capacity": 90.0,
   "bat_charge_a": 7.0,
-  "out_power": 28.0,
+  "out_power": 23.0,
   "load_percent": 1.0,
   "daily_kwh": 12.488,
   "monthly_kwh": 220.0,
   "total_kwh": 220.0,
-  "cur_temp": 6.8,
+  "cur_temp": 6.4,
   "set_temp": 23.0,
   "heater_on": false,
   "mode": "auto",
-  "reason": "Унтарсан шалтгаан: Нарны чадал 515W < 1800W (10% зөрүү)"
+  "reason": "Унтарсан шалтгаан: Нарны чадал 482W < 1800W (10% зөрүү)"
 }
