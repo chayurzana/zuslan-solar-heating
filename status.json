@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30 15:20:26",
+  "updated_at": "2026-12-30 15:21:18",
   "pv_voltage": 368.8,
   "pv_power": 431.0,
   "bat_capacity": 93.0,
@@ -9,9 +9,9 @@
   "daily_kwh": 12.488,
   "monthly_kwh": 220.0,
   "total_kwh": 220.0,
-  "cur_temp": 7.0,
+  "cur_temp": 6.7,
   "set_temp": 23.0,
-  "heater_on": false,
+  "heater_on": true,
   "mode": "auto",
-  "reason": "Автомат: Нарны чадал (431W) гаралтаас (1217W) 10%+ бага"
+  "reason": "Автомат: PV >= 330V ба Батерей >= 50%"
 }
