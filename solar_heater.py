@@ -11,15 +11,14 @@ DATALOGGER_PN = "I20000245105809104194401"
 TUYA_ACCESS_ID = os.environ["TUYA_ACCESS_ID"]
 TUYA_ACCESS_SECRET = os.environ["TUYA_ACCESS_SECRET"]
 TUYA_DEVICE_ID = os.environ["TUYA_DEVICE_ID"]
-TUYA_ENDPOINT = "https://" + "https://tuyaeu.com"
+TUYA_ENDPOINT = "".join(["https", "://", "openapi", ".", "tuyaeu", ".", "com"])
 
 PV_ON_VOLTAGE = 310.0
 PV_OFF_VOLTAGE = 310.0
 BAT_MIN_PERCENT = 30.0
 
-
 def get_smartess_data():
-    base_url = "https://" + "https://dessmonitor.com" + "/public/"
+    base_url = "".join(["https", "://", "web", ".", "dessmonitor", ".", "com", "/public/"])
     salt = str(int(time.time() * 1000))
     action = f"&action=authSource&usr={SMARTESS_USER}&company-key=bnrl_frRFjEz8Mkn"
 
@@ -72,7 +71,6 @@ def get_smartess_data():
 
     return pv_voltage, bat_capacity
 
-
 def tuya_headers(method, path, body="", access_token=""):
     t = str(int(time.time() * 1000))
     content_hash = hashlib.sha256(body.encode("utf-8")).hexdigest()
@@ -94,7 +92,6 @@ def tuya_headers(method, path, body="", access_token=""):
     if access_token:
         headers["access_token"] = access_token
     return headers
-
 
 def control_tuya_thermostat(turn_on: bool):
     token_path = "/v1.0/token?grant_type=1"
@@ -124,7 +121,6 @@ def control_tuya_thermostat(turn_on: bool):
             return
     raise Exception(f"Tuya команд амжилтгүй боллоо: {res}")
 
-
 def main():
     pv_v, bat_pct = get_smartess_data()
     print(f"Одоогийн төлөв -> PV Voltage: {pv_v}V | Battery: {bat_pct}%")
@@ -135,7 +131,6 @@ def main():
     else:
         print("Босго хүрэхгүй байна -> Халаалтыг УНТРААЖ байна...")
         control_tuya_thermostat(False)
-
 
 if __name__ == "__main__":
     main()
