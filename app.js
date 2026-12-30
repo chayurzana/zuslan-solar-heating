@@ -7,7 +7,8 @@ function switchTab(n) {
   document.getElementById("page2").style.display = n === 2 ? "block" : "none";
   document.getElementById("page3").style.display = n === 3 ? "block" : "none";
   [1, 2, 3].forEach(i => {
-    document.getElementById("nav" + i).className = "nav-btn" + (n === i ? " active" : "");
+    const el = document.getElementById("nav" + i);
+    if (el) el.className = "nav-btn" + (n === i ? " active" : "");
   });
 }
 
@@ -72,7 +73,6 @@ async function loadAll() {
       b.innerText = st.heater_on ? "АСААЛТТАЙ" : "УНТАРСАН";
       b.className = "badge " + (st.heater_on ? "on" : "off");
 
-      // Байшингийн схем шинэчлэх
       document.getElementById("svgPvW").textContent = pvW + " W (" + pvV + "V)";
       document.getElementById("svgBatPct").textContent = batP + "% (+" + batA + "A)";
       document.getElementById("svgOutW").textContent = outW + " W (" + loadP + "%)";
