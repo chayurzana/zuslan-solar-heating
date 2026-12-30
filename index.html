@@ -7,12 +7,15 @@
   <title>Зуслан Халаалт</title>
   <link rel="manifest" href="manifest.json" />
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; }
-    .card { background: #1e293b; border-radius: 16px; padding: 18px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
-    h1 { font-size: 19px; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 14px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #1e293b; padding: 6px; border-radius: 14px; margin-bottom: 14px; }
+    .tab-btn { background: transparent; color: #94a3b8; border: none; padding: 10px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; margin: 0; }
+    .tab-btn.active { background: #2563eb; color: #fff; }
+    .card { background: #1e293b; border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+    h1 { font-size: 18px; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .hdr-right { display: flex; align-items: center; gap: 8px; }
     .refresh-btn { background: #334155; color: #fff; border: none; border-radius: 10px; padding: 6px 10px; font-size: 15px; cursor: pointer; width: auto; margin: 0; }
-    .badge { padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+    .badge { padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; }
     .on { background: #16a34a; color: #fff; }
     .off { background: #dc2626; color: #fff; }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
@@ -30,163 +33,126 @@
     .btn-run { background: #059669; color: #fff; }
     .btn-link { background: transparent; color: #64748b; font-size: 12px; padding: 6px; margin-top: 0; text-decoration: underline; }
     .small { font-size: 12px; color: #94a3b8; text-align: center; margin-top: 8px; }
+    @keyframes flowAnim { to { stroke-dashoffset: -24; } }
+    .flow-line { stroke-dasharray: 6 6; animation: flowAnim 1s linear infinite; }
+    .flow-rev { stroke-dasharray: 6 6; animation: flowAnim 1s linear infinite reverse; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>
-      <span>Зуслан Халаалт</span>
-      <div class="hdr-right">
-        <button class="refresh-btn" onclick="manualRefresh()" id="refBtn">🔄</button>
-        <span id="heaterBadge" class="badge off">УНТАРСАН</span>
+  <div class="tabs">
+    <button class="tab-btn active" id="tab1Btn" onclick="switchTab(1)">📊 Хяналт & Тохиргоо</button>
+    <button class="tab-btn" id="tab2Btn" onclick="switchTab(2)">⚡ Системийн схем</button>
+  </div>
+
+  <!-- 1-Р ХУУДАС -->
+  <div id="page1">
+    <div class="card">
+      <h1>
+        <span>Зуслан Халаалт</span>
+        <div class="hdr-right">
+          <button class="refresh-btn" onclick="manualRefresh()" id="refBtn1">🔄</button>
+          <span id="heaterBadge" class="badge off">УНТАРСАН</span>
+        </div>
+      </h1>
+      <div class="grid2">
+        <div class="stat"><div class="stat-val tmp" id="curTmpVal">-- °C</div><div class="stat-lbl">Өрөөний температур</div></div>
+        <div class="stat"><div class="stat-val tmp" id="setTmpVal">-- °C</div><div class="stat-lbl">Тохируулсан хэм</div></div>
       </div>
-    </h1>
-    <div class="grid2">
-      <div class="stat"><div class="stat-val tmp" id="curTmpVal">-- °C</div><div class="stat-lbl">Өрөөний температур</div></div>
-      <div class="stat"><div class="stat-val tmp" id="setTmpVal">-- °C</div><div class="stat-lbl">Тохируулсан хэм</div></div>
+      <div class="grid3">
+        <div class="stat"><div class="stat-val" id="pvVal">-- V</div><div class="stat-lbl">Нарны хүчдэл</div></div>
+        <div class="stat"><div class="stat-val" id="pwVal">-- W</div><div class="stat-lbl">Нарны чадал</div></div>
+        <div class="stat"><div class="stat-val" id="batVal">-- %</div><div class="stat-lbl">Батерей цэнэг</div></div>
+      </div>
+      <div class="grid3" style="margin-bottom:0;">
+        <div class="stat"><div class="stat-val chg" id="chgAVal">-- A</div><div class="stat-lbl">Цэнэглэх гүйдэл</div></div>
+        <div class="stat"><div class="stat-val out" id="outPwVal">-- W</div><div class="stat-lbl">Гаралтын чадал</div></div>
+        <div class="stat"><div class="stat-val out" id="loadVal">-- %</div><div class="stat-lbl">Ачааллын хувь</div></div>
+      </div>
+      <div class="small" id="updatedAt">Шинэчлэгдсэн: --</div>
+      <div class="small" id="reasonTxt"></div>
+      <button class="btn-run" onclick="triggerRun()">⚡ Яг одоо шалгах / Ажиллуулах</button>
     </div>
-    <div class="grid3">
-      <div class="stat"><div class="stat-val" id="pvVal">-- V</div><div class="stat-lbl">Нарны хүчдэл</div></div>
-      <div class="stat"><div class="stat-val" id="pwVal">-- W</div><div class="stat-lbl">Нарны чадал</div></div>
-      <div class="stat"><div class="stat-val" id="batVal">-- %</div><div class="stat-lbl">Батерей цэнэг</div></div>
+
+    <div class="card">
+      <h1>Тохиргоо өөрчлөх</h1>
+      <label>Ажиллах горим</label>
+      <select id="modeSel">
+        <option value="auto">Автомат (Нар + Батерей)</option>
+        <option value="manual_on">Гараар АСААХ (Байнга)</option>
+        <option value="manual_off">Гараар УНТРААХ (Байнга)</option>
+      </select>
+      <label>Өрөөний хүссэн температур (°C)</label>
+      <input type="number" id="targetTemp" value="22" min="5" max="35" />
+      <label>Асаах PV хүчдэл (V)</label>
+      <input type="number" id="pvOn" value="310" />
+      <label>Батерейны доод хязгаар (%)</label>
+      <input type="number" id="batMin" value="30" />
+      <button class="btn-primary" onclick="saveConfig()">💾 Тохиргоо хадгалах</button>
     </div>
-    <div class="grid3" style="margin-bottom:0;">
-      <div class="stat"><div class="stat-val chg" id="chgAVal">-- A</div><div class="stat-lbl">Цэнэглэх гүйдэл</div></div>
-      <div class="stat"><div class="stat-val out" id="outPwVal">-- W</div><div class="stat-lbl">Гаралтын чадал</div></div>
-      <div class="stat"><div class="stat-val out" id="loadVal">-- %</div><div class="stat-lbl">Ачааллын хувь</div></div>
+
+    <div class="card" id="tokenCard">
+      <label>GitHub Token (Нэг удаа оруулна)</label>
+      <input type="password" id="ghToken" placeholder="ghp_..." />
+      <button class="btn-primary" onclick="saveToken()">Түлхүүр хадгалах</button>
     </div>
-    <div class="small" id="updatedAt">Шинэчлэгдсэн: --</div>
-    <div class="small" id="reasonTxt"></div>
-    <button class="btn-run" onclick="triggerRun()">⚡ Яг одоо шалгах / Ажиллуулах</button>
+    <button class="btn-link" id="showTokenBtn" style="display:none;" onclick="toggleTokenCard()">🔑 Түлхүүр солих</button>
   </div>
 
-  <div class="card">
-    <h1>Тохиргоо өөрчлөх</h1>
-    <label>Ажиллах горим</label>
-    <select id="modeSel">
-      <option value="auto">Автомат (Нар + Батерей)</option>
-      <option value="manual_on">Гараар АСААХ (Байнга)</option>
-      <option value="manual_off">Гараар УНТРААХ (Байнга)</option>
-    </select>
-    <label>Өрөөний хүссэн температур (°C)</label>
-    <input type="number" id="targetTemp" value="22" min="5" max="35" />
-    <label>Асаах PV хүчдэл (V)</label>
-    <input type="number" id="pvOn" value="310" />
-    <label>Батерейны доод хязгаар (%)</label>
-    <input type="number" id="batMin" value="30" />
-    <button class="btn-primary" onclick="saveConfig()">💾 Тохиргоо хадгалах</button>
-  </div>
+  <!-- 2-Р ХУУДАС: ЭРЧИМ ХҮЧНИЙ УРСГАЛЫН СХЕМ ЗУРАГ -->
+  <div id="page2" style="display:none;">
+    <div class="card">
+      <h1>
+        <span>Эрчим хүчний урсгал</span>
+        <button class="refresh-btn" onclick="manualRefresh()" id="refBtn2">🔄</button>
+      </h1>
+      <svg viewBox="0 0 340 430" width="100%" style="background:#0f172a; border-radius:14px;">
+        <!-- Шугамууд -->
+        <!-- Нар -> Инвертер -->
+        <line x1="170" y1="88" x2="170" y2="175" stroke="#334155" stroke-width="5" />
+        <line id="linePv" x1="170" y1="88" x2="170" y2="175" stroke="#facc15" stroke-width="5" class="flow-line" />
+        <!-- Инвертер -> Батерей -->
+        <line x1="125" y1="230" x2="75" y2="310" stroke="#334155" stroke-width="5" />
+        <line id="lineBat" x1="125" y1="230" x2="75" y2="310" stroke="#4ade80" stroke-width="5" class="flow-line" />
+        <!-- Инвертер -> Халаалт -->
+        <line x1="215" y1="230" x2="265" y2="310" stroke="#334155" stroke-width="5" />
+        <line id="lineHeat" x1="215" y1="230" x2="265" y2="310" stroke="#f97316" stroke-width="5" class="flow-line" />
 
-  <div class="card" id="tokenCard">
-    <label>GitHub Token (Нэг удаа оруулна)</label>
-    <input type="password" id="ghToken" placeholder="ghp_..." />
-    <button class="btn-primary" onclick="saveToken()">Түлхүүр хадгалах</button>
-  </div>
+        <!-- 1. НАРНЫ ПАНЕЛ -->
+        <rect x="95" y="14" width="150" height="74" rx="14" fill="#1e293b" stroke="#facc15" stroke-width="2" />
+        <text x="170" y="36" fill="#facc15" font-size="13" font-weight="bold" text-anchor="middle">☀️ НАРНЫ ПАНЕЛ</text>
+        <text id="svgPvW" x="170" y="58" fill="#ffffff" font-size="18" font-weight="bold" text-anchor="middle">0 W</text>
+        <text id="svgPvV" x="170" y="76" fill="#94a3b8" font-size="12" text-anchor="middle">0 V</text>
 
-  <button class="btn-link" id="showTokenBtn" style="display:none;" onclick="toggleTokenCard()">🔑 Түлхүүр солих</button>
+        <!-- 2. ИНВЕРТЕР -->
+        <rect x="95" y="175" width="150" height="70" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+        <text x="170" y="198" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">⚙️ ИНВЕРТЕР</text>
+        <text id="svgOutW" x="170" y="219" fill="#ffffff" font-size="16" font-weight="bold" text-anchor="middle">Гаралт: 0 W</text>
+        <text id="svgLoad" x="170" y="236" fill="#94a3b8" font-size="12" text-anchor="middle">Ачаалал: 0%</text>
+
+        <!-- 3. БАТЕРЕЙ -->
+        <rect x="14" y="310" width="142" height="96" rx="14" fill="#1e293b" stroke="#4ade80" stroke-width="2" />
+        <text x="85" y="334" fill="#4ade80" font-size="13" font-weight="bold" text-anchor="middle">🔋 БАТЕРЕЙ</text>
+        <text id="svgBatPct" x="85" y="360" fill="#ffffff" font-size="20" font-weight="bold" text-anchor="middle">0 %</text>
+        <text id="svgBatA" x="85" y="380" fill="#4ade80" font-size="12" text-anchor="middle">Цэнэг: 0 A</text>
+        <text id="svgBatState" x="85" y="396" fill="#94a3b8" font-size="11" text-anchor="middle">Хүлээлт</text>
+
+        <!-- 4. ХАЛААЛТ -->
+        <rect id="boxHeat" x="184" y="310" width="142" height="96" rx="14" fill="#1e293b" stroke="#f97316" stroke-width="2" />
+        <text x="255" y="334" fill="#fb923c" font-size="13" font-weight="bold" text-anchor="middle">🔥 ХАЛААЛТ</text>
+        <text id="svgHeatState" x="255" y="358" fill="#ffffff" font-size="16" font-weight="bold" text-anchor="middle">УНТАРСАН</text>
+        <text id="svgRoomTemp" x="255" y="379" fill="#f472b6" font-size="13" font-weight="bold" text-anchor="middle">Өрөө: -- °C</text>
+        <text id="svgSetTemp" x="255" y="396" fill="#94a3b8" font-size="11" text-anchor="middle">Зорилт: -- °C</text>
+      </svg>
+      <div class="small" id="updatedAt2">Шинэчлэгдсэн: --</div>
+    </div>
+  </div>
 
   <script>
     const OWNER = "chayurzana";
     const REPO = "zuslan-solar-heating";
     const API = ["https", "://", "api", ".", "github", ".", "com", "/repos/", OWNER, "/", REPO].join("");
 
-    function getToken() { return localStorage.getItem("gh_token") || ""; }
-    function updateTokenUI() {
-      const hasToken = !!getToken();
-      document.getElementById("tokenCard").style.display = hasToken ? "none" : "block";
-      document.getElementById("showTokenBtn").style.display = hasToken ? "block" : "none";
-    }
-    function toggleTokenCard() {
-      const card = document.getElementById("tokenCard");
-      card.style.display = card.style.display === "none" ? "block" : "none";
-    }
-    function saveToken() {
-      const val = document.getElementById("ghToken").value.trim();
-      if (!val) return;
-      localStorage.setItem("gh_token", val);
-      updateTokenUI();
-      alert("Түлхүүр хадгалагдлаа!");
-      loadAll();
-    }
-
-    async function ghFetch(path, opts = {}) {
-      const headers = { "Accept": "application/vnd.github+json" };
-      if (getToken()) headers["Authorization"] = "Bearer " + getToken();
-      return fetch(API + path, { ...opts, headers: { ...headers, ...(opts.headers || {}) } });
-    }
-
-    async function manualRefresh() {
-      const btn = document.getElementById("refBtn");
-      btn.innerText = "⏳";
-      await loadAll();
-      setTimeout(() => { btn.innerText = "🔄"; }, 500);
-    }
-
-    async function loadAll() {
-      updateTokenUI();
-      if (!getToken()) return;
-      try {
-        const stRes = await ghFetch("/contents/status.json?t=" + Date.now());
-        if (stRes.ok) {
-          const stData = await stRes.json();
-          const st = JSON.parse(decodeURIComponent(escape(atob(stData.content))));
-          document.getElementById("curTmpVal").innerText = (st.cur_temp != null ? st.cur_temp + " °C" : "-- °C");
-          document.getElementById("setTmpVal").innerText = (st.set_temp != null ? st.set_temp + " °C" : "-- °C");
-          document.getElementById("pvVal").innerText = st.pv_voltage + " V";
-          document.getElementById("pwVal").innerText = (st.pv_power ?? 0) + " W";
-          document.getElementById("batVal").innerText = st.bat_capacity + " %";
-          document.getElementById("chgAVal").innerText = (st.bat_charge_a ?? 0) + " A";
-          document.getElementById("outPwVal").innerText = (st.out_power ?? 0) + " W";
-          document.getElementById("loadVal").innerText = (st.load_percent ?? 0) + " %";
-          document.getElementById("updatedAt").innerText = "Шинэчлэгдсэн: " + st.updated_at;
-          document.getElementById("reasonTxt").innerText = st.reason;
-          const b = document.getElementById("heaterBadge");
-          b.innerText = st.heater_on ? "АСААЛТТАЙ" : "УНТАРСАН";
-          b.className = "badge " + (st.heater_on ? "on" : "off");
-        }
-        const cfgRes = await ghFetch("/contents/config.json?t=" + Date.now());
-        if (cfgRes.ok) {
-          const cfgData = await cfgRes.json();
-          window.cfgSha = cfgData.sha;
-          const cfg = JSON.parse(decodeURIComponent(escape(atob(cfgData.content))));
-          document.getElementById("modeSel").value = cfg.mode || "auto";
-          if (cfg.target_temp != null) document.getElementById("targetTemp").value = cfg.target_temp;
-          document.getElementById("pvOn").value = cfg.pv_on_voltage || 310;
-          document.getElementById("batMin").value = cfg.bat_min_percent || 30;
-        }
-      } catch (e) { console.error(e); }
-    }
-
-    async function saveConfig() {
-      const newCfg = {
-        mode: document.getElementById("modeSel").value,
-        target_temp: Number(document.getElementById("targetTemp").value),
-        pv_on_voltage: Number(document.getElementById("pvOn").value),
-        pv_off_voltage: Number(document.getElementById("pvOn").value),
-        bat_min_percent: Number(document.getElementById("batMin").value)
-      };
-      const content = btoa(unescape(encodeURIComponent(JSON.stringify(newCfg, null, 2))));
-      const res = await ghFetch("/contents/config.json", {
-        method: "PUT",
-        body: JSON.stringify({ message: "Update config from app", content, sha: window.cfgSha })
-      });
-      if (res.ok) {
-        alert("Тохиргоо хадгалагдлаа! Одоо ажиллуулж байна...");
-        await triggerRun();
-        loadAll();
-      } else { alert("Алдаа гарлаа. Token-оо шалгана уу."); }
-    }
-
-    async function triggerRun() {
-      const res = await ghFetch("/actions/workflows/auto_heat.yml/dispatches", {
-        method: "POST",
-        body: JSON.stringify({ ref: "main" })
-      });
-      if (res.ok) alert("Шалгах команд илгээлээ! 20 секундийн дараа 🔄 товч дарна уу.");
-    }
-
-    loadAll();
-    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
-  </script>
-</body>
-</html>
+    function switchTab(n) {
+      document.getElementById("page1").style.display = n === 1 ? "block" : "none";
+      document.getElementById("page2").style.display = n === 2 ? "block" : "none";
+      document.getElementById("tab1Btn").className = "tab-btn" + (n === 1 ? " active" : "");
