@@ -1,102 +1,103 @@
 document.getElementById("houseBox").innerHTML = `
-<svg viewBox="0 0 340 245" width="100%" style="border-radius:16px;">
+<svg viewBox="0 0 340 280" width="100%" style="border-radius:16px;">
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#bae6fd"/><stop offset="100%" stop-color="#e0f2fe"/>
+      <stop offset="0%" stop-color="#bae6fd"/><stop offset="70%" stop-color="#e0f2fe"/><stop offset="100%" stop-color="#f0fdf4"/>
     </linearGradient>
     <filter id="shd" x="-10%" y="-10%" width="120%" height="120%">
-      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.14"/>
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.12"/>
     </filter>
   </defs>
 
   <!-- Тэнгэр ба Үүл -->
-  <rect width="340" height="245" fill="url(#sky)"/>
-  <ellipse cx="105" cy="36" rx="16" ry="7" fill="#ffffff" opacity="0.8"/>
-  <ellipse cx="116" cy="34" rx="12" ry="8" fill="#ffffff" opacity="0.8"/>
-  <ellipse cx="42" cy="74" rx="13" ry="6" fill="#ffffff" opacity="0.7"/>
+  <rect width="340" height="280" fill="url(#sky)"/>
+  <ellipse cx="115" cy="30" rx="18" ry="7" fill="#ffffff" opacity="0.85"/>
+  <ellipse cx="128" cy="28" rx="13" ry="8" fill="#ffffff" opacity="0.85"/>
 
-  <!-- Алтлаг нар ба цацраг -->
-  <circle cx="52" cy="38" r="22" fill="#fde047" opacity="0.5"/>
-  <circle cx="52" cy="38" r="14" fill="#facc15"/>
+  <!-- Алтлаг нар -->
+  <circle cx="44" cy="34" r="22" fill="#fde047" opacity="0.45"/>
+  <circle cx="44" cy="34" r="13" fill="#facc15"/>
 
   <!-- Ногоон зүлэг ба явган зам -->
-  <rect x="0" y="188" width="340" height="57" fill="#65a30d"/>
-  <polygon points="150,206 172,206 122,245 86,245" fill="#d6d3d1"/>
+  <rect x="0" y="186" width="340" height="94" fill="#65a30d"/>
+  <polygon points="154,204 176,204 148,280 112,280" fill="#e7e5e4"/>
 
-  <!-- Зүүн талын жижиг гараж / амбаар -->
-  <polygon points="24,148 52,126 80,148" fill="#334155"/>
-  <rect x="28" y="148" width="48" height="46" fill="#f1f5f9" stroke="#cbd5e1"/>
-  <rect x="38" y="160" width="28" height="34" fill="#94a3b8"/>
-
-  <!-- Бут ба моднууд -->
-  <circle cx="20" cy="184" r="14" fill="#4d7c0f"/>
-  <circle cx="84" cy="184" r="16" fill="#4d7c0f"/>
-  <circle cx="96" cy="188" r="12" fill="#3f6212"/>
-  <circle cx="305" cy="152" r="24" fill="#4d7c0f"/>
-  <rect x="303" y="164" width="4" height="30" fill="#365314"/>
+  <!-- Бут ба мод -->
+  <circle cx="26" cy="182" r="15" fill="#4d7c0f"/>
+  <circle cx="312" cy="152" r="22" fill="#4d7c0f"/>
+  <rect x="310" y="164" width="4" height="28" fill="#365314"/>
 
   <!-- Яндан -->
-  <rect x="208" y="42" width="16" height="26" fill="#f8fafc" stroke="#94a3b8"/>
-  <rect x="205" y="39" width="22" height="5" fill="#64748b"/>
+  <rect x="208" y="40" width="16" height="26" fill="#f8fafc" stroke="#94a3b8"/>
+  <rect x="205" y="37" width="22" height="5" fill="#64748b" rx="1"/>
 
-  <!-- Үндсэн байшингийн хана ба суурь -->
-  <polygon points="94,104 168,62 232,104 232,202 94,202" fill="#f8fafc"/>
-  <polygon points="232,104 278,94 278,192 232,202" fill="#e2e8f0"/>
-  <rect x="94" y="196" width="138" height="8" fill="#334155"/>
-  <polygon points="232,196 278,186 278,194 232,204" fill="#1e293b"/>
+  <!-- Байшингийн хана ба суурь -->
+  <polygon points="94,102 168,60 232,102 232,200 94,200" fill="#ffffff"/>
+  <polygon points="232,102 278,92 278,190 232,200" fill="#e2e8f0"/>
+  <rect x="94" y="194" width="138" height="8" fill="#334155"/>
+  <polygon points="232,194 278,184 278,192 232,202" fill="#1e293b"/>
 
   <!-- Дээвэр -->
-  <polygon points="84,108 168,56 238,108 228,113 168,68 94,113" fill="#1e293b"/>
-  <polygon points="168,56 244,46 286,96 238,108" fill="#334155"/>
+  <polygon points="82,106 168,54 238,106 228,111 168,66 94,111" fill="#1e293b"/>
+  <polygon points="168,54 244,44 286,94 238,106" fill="#334155"/>
 
-  <!-- Дээвэр дээрх 8 нүдтэй хөх нарны панел -->
-  <polygon points="118,95 172,63 226,95 172,112" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.5"/>
-  <line x1="145" y1="79" x2="199" y2="103" stroke="#93c5fd" stroke-width="1"/>
-  <line x1="145" y1="103" x2="199" y2="79" stroke="#93c5fd" stroke-width="1"/>
+  <!-- 1. НАРНЫ ПАНЕЛ (Баруун дээд) -->
+  <polygon points="116,93 172,61 228,93 172,110" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.5"/>
+  <line x1="144" y1="77" x2="200" y2="101" stroke="#93c5fd" stroke-width="1"/>
+  <line x1="144" y1="101" x2="200" y2="77" stroke="#93c5fd" stroke-width="1"/>
 
-  <!-- Бор хаалга ба шат -->
-  <rect x="148" y="142" width="24" height="54" fill="#92400e" stroke="#78350f" stroke-width="1.5"/>
-  <rect x="154" y="150" width="12" height="16" fill="#64748b"/>
-  <rect x="144" y="196" width="32" height="6" fill="#cbd5e1"/>
+  <!-- 2. ИНВЕРТЕР (Зүүн дээд ханан дээр - Нарны яг доор) -->
+  <rect x="112" y="114" width="22" height="28" rx="4" fill="#ffffff" stroke="#0284c7" stroke-width="2" filter="url(#shd)"/>
+  <circle cx="123" cy="122" r="2.5" fill="#10b981"/>
 
-  <!-- Дулаан цонхнууд (Халаалт асахад шар гэрэлтэнэ) -->
-  <rect id="houseWindow" x="108" y="142" width="30" height="32" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
-  <line x1="123" y1="142" x2="123" y2="174" stroke="#475569" stroke-width="1.5"/>
-  <rect x="180" y="142" width="14" height="26" fill="#64748b" stroke="#475569" stroke-width="1.5"/>
-  <rect x="246" y="102" width="16" height="22" fill="#64748b" stroke="#475569" stroke-width="1.5"/>
+  <!-- 3. ДУЛААН ӨРӨӨНИЙ ЦОНХ (Зүүн доод - Инвертерийн доор) -->
+  <rect id="houseWindow" x="108" y="154" width="32" height="32" fill="#94a3b8" stroke="#475569" stroke-width="2" rx="2"/>
+  <line x1="124" y1="154" x2="124" y2="186" stroke="#475569" stroke-width="1.5"/>
+  <line x1="108" y1="170" x2="140" y2="170" stroke="#475569" stroke-width="1.5"/>
 
-  <!-- Ханан дээрх цагаан Инвертер -->
-  <rect x="202" y="138" width="20" height="28" rx="3" fill="#ffffff" stroke="#0284c7" stroke-width="1.5" filter="url(#shd)"/>
-  <circle cx="212" cy="146" r="2.5" fill="#10b981"/>
+  <!-- Хаалга ба шат (Голд) -->
+  <rect x="154" y="142" width="24" height="52" fill="#92400e" stroke="#78350f" stroke-width="1.5" rx="1"/>
+  <rect x="160" y="150" width="12" height="15" fill="#bae6fd" opacity="0.7"/>
+  <rect x="150" y="194" width="32" height="6" fill="#cbd5e1" rx="1"/>
 
-  <!-- Хажуугийн ногоон Литиум Батерей -->
-  <rect x="240" y="152" width="28" height="40" rx="4" fill="#10b981" stroke="#047857" stroke-width="1.5" filter="url(#shd)"/>
-  <rect x="245" y="158" width="18" height="8" rx="2" fill="#a7f3d0"/>
+  <!-- 4. НОГООН БАТЕРЕЙ (Баруун доод хажууд) -->
+  <rect x="242" y="146" width="30" height="44" rx="4" fill="#10b981" stroke="#047857" stroke-width="1.8" filter="url(#shd)"/>
+  <rect x="248" y="153" width="18" height="9" rx="2" fill="#a7f3d0"/>
 
-  <!-- Амьд хөдөлгөөнт урсгалын шугамууд -->
-  <path id="linePv" d="M 172 104 L 212 138" stroke="#f59e0b" stroke-width="3.5" fill="none" class="flow-fwd"/>
-  <path id="lineBat" d="M 222 156 L 240 168" stroke="#10b981" stroke-width="3.5" fill="none" class="flow-fwd"/>
-  <path id="lineHeat" d="M 202 154 L 138 158" stroke="#ef4444" stroke-width="3.5" fill="none" class="flow-fwd"/>
+  <!-- ХӨДӨЛГӨӨНТ УРСГАЛЫН ШУГАМУУД (Яг төхөөрөмжүүдийг холбосон) -->
+  <!-- Нар -> Инвертер -->
+  <path id="linePv" d="M 155 102 L 134 124" stroke="#f59e0b" stroke-width="3.5" fill="none" class="flow-fwd"/>
+  <!-- Инвертер -> Батерей -->
+  <path id="lineBat" d="M 134 130 L 242 164" stroke="#10b981" stroke-width="3.5" fill="none" class="flow-fwd"/>
+  <!-- Инвертер -> Өрөөний цонх (Халаалт) -->
+  <path id="lineHeat" d="M 123 142 L 123 154" stroke="#ef4444" stroke-width="3.5" fill="none" class="flow-fwd"/>
 
-  <!-- 4 мэдээллийн шошго -->
+  <!-- 4 МЭДЭЭЛЛИЙН КАРТ (Тухайн төхөөрөмжийнхөө яг хажууд) -->
+  <!-- Зүүн дээд: ИНВЕРТЕР -->
   <g filter="url(#shd)">
-    <rect x="198" y="8" width="132" height="42" rx="11" fill="rgba(255,255,255,0.95)"/>
+    <rect x="8" y="64" width="132" height="42" rx="11" fill="rgba(255,255,255,0.96)"/>
+    <text x="18" y="80" fill="#64748b" font-size="9.5" font-weight="700">⚡ ИНВЕРТЕР</text>
+    <text id="svgOutW" x="18" y="97" fill="#0284c7" font-size="12.5" font-weight="800">0 W (0%)</text>
+  </g>
+
+  <!-- Баруун дээд: НАРНЫ ПАНЕЛ -->
+  <g filter="url(#shd)">
+    <rect x="198" y="8" width="134" height="42" rx="11" fill="rgba(255,255,255,0.96)"/>
     <text x="208" y="24" fill="#64748b" font-size="9.5" font-weight="700">☀️ НАРНЫ ПАНЕЛ</text>
     <text id="svgPvW" x="208" y="41" fill="#0f172a" font-size="12.5" font-weight="800">0 W (0V)</text>
   </g>
+
+  <!-- Зүүн доод: ӨРӨӨНИЙ ДУЛААН (Цонхны яг доор) -->
   <g filter="url(#shd)">
-    <rect x="10" y="82" width="124" height="42" rx="11" fill="rgba(255,255,255,0.95)"/>
-    <text x="20" y="98" fill="#64748b" font-size="9.5" font-weight="700">🔋 БАТЕРЕЙ</text>
-    <text id="svgBatPct" x="20" y="115" fill="#059669" font-size="12.5" font-weight="800">0% (+0A)</text>
+    <rect x="8" y="226" width="136" height="42" rx="11" fill="rgba(255,255,255,0.96)"/>
+    <text x="18" y="242" fill="#64748b" font-size="9.5" font-weight="700">🔥 ӨРӨӨНИЙ ДУЛААН</text>
+    <text id="svgRoomTemp" x="18" y="259" fill="#db2777" font-size="12.5" font-weight="800">-- °C → -- °C</text>
   </g>
+
+  <!-- Баруун доод: БАТЕРЕЙ (Батерейны яг доор) -->
   <g filter="url(#shd)">
-    <rect x="10" y="196" width="136" height="42" rx="11" fill="rgba(255,255,255,0.95)"/>
-    <text x="20" y="212" fill="#64748b" font-size="9.5" font-weight="700">⚡ ИНВЕРТЕР ГАРАЛТ</text>
-    <text id="svgOutW" x="20" y="229" fill="#0284c7" font-size="12.5" font-weight="800">0 W (0%)</text>
-  </g>
-  <g filter="url(#shd)">
-    <rect x="198" y="196" width="132" height="42" rx="11" fill="rgba(255,255,255,0.95)"/>
-    <text x="208" y="212" fill="#64748b" font-size="9.5" font-weight="700">🔥 ӨРӨӨНИЙ ДУЛААН</text>
-    <text id="svgRoomTemp" x="208" y="229" fill="#db2777" font-size="12.5" font-weight="800">-- °C → -- °C</text>
+    <rect x="196" y="226" width="136" height="42" rx="11" fill="rgba(255,255,255,0.96)"/>
+    <text x="206" y="242" fill="#64748b" font-size="9.5" font-weight="700">🔋 БАТЕРЕЙ</text>
+    <text id="svgBatPct" x="206" y="259" fill="#059669" font-size="12.5" font-weight="800">0% (+0A)</text>
   </g>
 </svg>`;
