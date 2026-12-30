@@ -113,11 +113,9 @@ def tuya_headers(method, path, body="", access_token=""):
     return headers
 
 def control_tuya_thermostat(turn_on: bool):
-    endpoints = [
-      
-        "".join(["https", "://", "openapi", ".", "tuyacn", ".", "com"]),
-        ]
-
+        endpoints = [
+        "".join(["https", "://", "openapi", ".", "tuyaeu", ".", "com"]),
+    ]
     token_path = "/v1.0/token?grant_type=1"
     access_token = None
     active_ep = None
