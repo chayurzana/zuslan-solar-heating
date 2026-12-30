@@ -74,18 +74,21 @@ async function loadAll() {
 
       document.getElementById("svgPvW").textContent = pvW + " W";
       document.getElementById("svgPvV").textContent = pvV + " V";
-      document.getElementById("svgOutW").textContent = "Гаралт: " + outW + " W";
+      document.getElementById("svgOutW").textContent = outW + " W";
       document.getElementById("svgLoad").textContent = "Ачаалал: " + loadP + "%";
-      document.getElementById("svgBatPct").textContent = batP + " %";
-      document.getElementById("svgBatA").textContent = "Цэнэг: " + batA + " A";
+      document.getElementById("svgBatPct").textContent = batP + "%";
+      document.getElementById("svgBatA").textContent = (batA > 0 ? "+" : "") + batA + " A";
       document.getElementById("svgBatState").textContent = batA > 0 ? "Цэнэглэж байна" : (outW > pvW + 20 ? "Зарцуулж байна" : "Тогтвортой");
+
+      const offset = 339 - (339 * Math.min(100, Math.max(0, batP))) / 100;
+      document.getElementById("batRing").setAttribute("stroke-dashoffset", offset);
 
       document.getElementById("linePv").style.display = pvW > 10 ? "inline" : "none";
       const lineBat = document.getElementById("lineBat");
       if (batA > 0) {
         lineBat.style.display = "inline";
         lineBat.setAttribute("stroke", "#4ade80");
-        lineBat.setAttribute("class", "flow-line");
+        lineBat.setAttribute("class", "flow-fwd");
       } else if (outW > pvW + 20) {
         lineBat.style.display = "inline";
         lineBat.setAttribute("stroke", "#f87171");
@@ -97,9 +100,15 @@ async function loadAll() {
       document.getElementById("lineHeat").style.display = st.heater_on ? "inline" : "none";
       document.getElementById("svgHeatState").textContent = st.heater_on ? "АСААЛТТАЙ" : "УНТАРСАН";
       document.getElementById("svgHeatState").setAttribute("fill", st.heater_on ? "#4ade80" : "#f87171");
-      document.getElementById("boxHeat").setAttribute("stroke", st.heater_on ? "#16a34a" : "#475569");
-      document.getElementById("svgRoomTemp").textContent = "Өрөө: " + (st.cur_temp != null ? st.cur_temp + " °C" : "--");
-      document.getElementById("svgSetTemp").textContent = "Зорилт: " + (st.set_temp != null ? st.set_temp + " °C" : "--");
+      document.getElementById("boxHeat").setAttribute("stroke", st.heater_on ? "#22c55e" : "#475569");
+      document.getElementById("svgRoomTemp").textContent = (st.cur_temp != null ? st.cur_temp + " °C" : "-- °C");
+      document.getElementById("svgSetTemp").textContent = "Зорилт: " + (st.set_temp != null ? st.set_temp + " °C" : "-- °C");
+
+      if (st.cur_temp != null && st.set_temp != null) {
+        document.getElementById("tempProgressTxt").innerText = st.cur_temp + " °C → " + st.set_temp + " °C";
+        const pct = Math.min(100, Math.max(5, Math.round((st.cur_temp / st.set_temp) * 100)));
+        document.getElementById("tempBar").style.width = pct + "%";
+      }
     }
     const cfgRes = await ghFetch("/contents/config.json?t=" + Date.now());
     if (cfgRes.ok) {
