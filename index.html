@@ -24,6 +24,7 @@
     button { width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 10px; }
     .btn-primary { background: #2563eb; color: #fff; }
     .btn-run { background: #059669; color: #fff; }
+    .btn-link { background: transparent; color: #64748b; font-size: 12px; padding: 6px; margin-top: 0; text-decoration: underline; }
     .small { font-size: 12px; color: #94a3b8; text-align: center; margin-top: 8px; }
   </style>
 </head>
@@ -67,15 +68,30 @@
     <button class="btn-primary" onclick="saveToken()">Түлхүүр хадгалах</button>
   </div>
 
+  <button class="btn-link" id="showTokenBtn" style="display:none;" onclick="toggleTokenCard()">🔑 Түлхүүр солих</button>
+
   <script>
     const OWNER = "chayurzana";
     const REPO = "zuslan-solar-heating";
     const API = ["https", "://", "api", ".", "github", ".", "com", "/repos/", OWNER, "/", REPO].join("");
 
     function getToken() { return localStorage.getItem("gh_token") || ""; }
+    function updateTokenUI() {
+      const hasToken = !!getToken();
+      document.getElementById("tokenCard").style.display = hasToken ? "none" : "block";
+      document.getElementById("showTokenBtn").style.display = hasToken ? "block" : "none";
+    }
+    function toggleTokenCard() {
+      const card = document.getElementById("tokenCard");
+      card.style.display = card.style.display === "none" ? "block" : "none";
+    }
     function saveToken() {
-      localStorage.setItem("gh_token", document.getElementById("ghToken").value.trim());
-      alert("Хадгалагдлаа!"); loadAll();
+      const val = document.getElementById("ghToken").value.trim();
+      if (!val) return;
+      localStorage.setItem("gh_token", val);
+      updateTokenUI();
+      alert("Түлхүүр хадгалагдлаа!");
+      loadAll();
     }
 
     async function ghFetch(path, opts = {}) {
@@ -92,8 +108,8 @@
     }
 
     async function loadAll() {
+      updateTokenUI();
       if (!getToken()) return;
-      document.getElementById("ghToken").value = getToken();
       try {
         const stRes = await ghFetch("/contents/status.json?t=" + Date.now());
         if (stRes.ok) {
@@ -152,3 +168,4 @@
   </script>
 </body>
 </html>
+
