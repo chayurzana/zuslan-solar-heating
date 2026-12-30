@@ -15,11 +15,13 @@
     .badge { padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
     .on { background: #16a34a; color: #fff; }
     .off { background: #dc2626; color: #fff; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
     .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-    .stat { background: #0f172a; padding: 12px 4px; border-radius: 12px; text-align: center; }
+    .stat { background: #0f172a; padding: 11px 4px; border-radius: 12px; text-align: center; }
     .stat-val { font-size: 18px; font-weight: 700; color: #38bdf8; }
     .stat-val.out { color: #fbbf24; }
     .stat-val.chg { color: #4ade80; }
+    .stat-val.tmp { color: #f472b6; }
     .stat-lbl { font-size: 11px; color: #94a3b8; margin-top: 4px; }
     label { display: block; font-size: 13px; color: #cbd5e1; margin: 10px 0 4px; }
     input, select { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 16px; }
@@ -39,6 +41,10 @@
         <span id="heaterBadge" class="badge off">УНТАРСАН</span>
       </div>
     </h1>
+    <div class="grid2">
+      <div class="stat"><div class="stat-val tmp" id="curTmpVal">-- °C</div><div class="stat-lbl">Өрөөний температур</div></div>
+      <div class="stat"><div class="stat-val tmp" id="setTmpVal">-- °C</div><div class="stat-lbl">Тохируулсан хэм</div></div>
+    </div>
     <div class="grid3">
       <div class="stat"><div class="stat-val" id="pvVal">-- V</div><div class="stat-lbl">Нарны хүчдэл</div></div>
       <div class="stat"><div class="stat-val" id="pwVal">-- W</div><div class="stat-lbl">Нарны чадал</div></div>
@@ -62,6 +68,8 @@
       <option value="manual_on">Гараар АСААХ (Байнга)</option>
       <option value="manual_off">Гараар УНТРААХ (Байнга)</option>
     </select>
+    <label>Өрөөний хүссэн температур (°C)</label>
+    <input type="number" id="targetTemp" value="22" min="5" max="35" />
     <label>Асаах PV хүчдэл (V)</label>
     <input type="number" id="pvOn" value="310" />
     <label>Батерейны доод хязгаар (%)</label>
@@ -122,6 +130,8 @@
         if (stRes.ok) {
           const stData = await stRes.json();
           const st = JSON.parse(decodeURIComponent(escape(atob(stData.content))));
+          document.getElementById("curTmpVal").innerText = (st.cur_temp != null ? st.cur_temp + " °C" : "-- °C");
+          document.getElementById("setTmpVal").innerText = (st.set_temp != null ? st.set_temp + " °C" : "-- °C");
           document.getElementById("pvVal").innerText = st.pv_voltage + " V";
           document.getElementById("pwVal").innerText = (st.pv_power ?? 0) + " W";
           document.getElementById("batVal").innerText = st.bat_capacity + " %";
@@ -140,6 +150,7 @@
           window.cfgSha = cfgData.sha;
           const cfg = JSON.parse(decodeURIComponent(escape(atob(cfgData.content))));
           document.getElementById("modeSel").value = cfg.mode || "auto";
+          if (cfg.target_temp != null) document.getElementById("targetTemp").value = cfg.target_temp;
           document.getElementById("pvOn").value = cfg.pv_on_voltage || 310;
           document.getElementById("batMin").value = cfg.bat_min_percent || 30;
         }
@@ -149,6 +160,7 @@
     async function saveConfig() {
       const newCfg = {
         mode: document.getElementById("modeSel").value,
+        target_temp: Number(document.getElementById("targetTemp").value),
         pv_on_voltage: Number(document.getElementById("pvOn").value),
         pv_off_voltage: Number(document.getElementById("pvOn").value),
         bat_min_percent: Number(document.getElementById("batMin").value)
