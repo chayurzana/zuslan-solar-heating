@@ -74,6 +74,7 @@ def get_smartess_data():
     for item in data_res["dat"]:
         title = item.get("title", "").lower()
         raw_val = str(item.get("val", "0"))
+        print(f"FIELD: {item.get('title')} = {raw_val}")
         try:
             num_val = float(raw_val.replace("V", "").replace("%", "").replace("W", "").replace("kW", "").strip())
             if "kw" in raw_val.lower():
