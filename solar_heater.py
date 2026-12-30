@@ -69,20 +69,30 @@ def get_smartess_data():
     )
 
     pv_voltage, pv_power, bat_capacity = 0.0, 0.0, 0.0
+    out_power, load_percent = 0.0, 0.0
+
     for item in data_res["dat"]:
         title = item.get("title", "").lower()
+        raw_val = str(item.get("val", "0"))
         try:
-            num_val = float(str(item.get("val", "0")).replace("V", "").replace("%", "").replace("W", "").strip())
+            num_val = float(raw_val.replace("V", "").replace("%", "").replace("W", "").replace("kW", "").strip())
+            if "kw" in raw_val.lower():
+                num_val *= 1000.0
         except ValueError:
             continue
+
         if "pv" in title and "volt" in title:
             pv_voltage = num_val
         elif "pv" in title and "power" in title:
             pv_power = num_val
         elif "battery" in title and "capacity" in title:
             bat_capacity = num_val
+        elif ("output" in title or "ac" in title or "load" in title) and "power" in title and "apparent" not in title:
+            out_power = num_val
+        elif "load" in title and ("percent" in title or "ratio" in title or "%" in raw_val):
+            load_percent = num_val
 
-    return pv_voltage, pv_power, bat_capacity
+    return pv_voltage, pv_power, bat_capacity, out_power, load_percent
 
 def tuya_headers(method, path, body="", access_token=""):
     t = str(int(time.time() * 1000))
@@ -110,7 +120,7 @@ def control_tuya_thermostat(turn_on: bool):
 
 def main():
     cfg = load_config()
-    pv_v, pv_w, bat_pct = get_smartess_data()
+    pv_v, pv_w, bat_pct, out_w, load_pct = get_smartess_data()
     mode = cfg.get("mode", "auto")
 
     if mode == "manual_on":
@@ -135,6 +145,8 @@ def main():
         "pv_voltage": pv_v,
         "pv_power": pv_w,
         "bat_capacity": bat_pct,
+        "out_power": out_w,
+        "load_percent": load_pct,
         "heater_on": turn_on,
         "mode": mode,
         "reason": reason
