@@ -30,16 +30,16 @@ def get_smartess_data():
     token = None
     secret = None
     active_url = None
-    last_err = None
+    errors = []
 
     for base_url in servers:
-        for act_name, extra in [
-            ("authSource", "&company-key=bnrl_frRFjEz8Mkn"),
-            ("auth", ""),
+        for extra in [
+            "&source=1&company-key=bnrl_frRFjEz8Mkn",
+            "&source=1",
         ]:
             salt = str(int(time.time() * 1000))
-            action_raw = f"&action={act_name}&usr={SMARTESS_USER}{extra}"
-            action_url = f"&action={act_name}&usr={usr_encoded}{extra}"
+            action_raw = f"&action=authSource&usr={SMARTESS_USER}{extra}"
+            action_url = f"&action=authSource&usr={usr_encoded}{extra}"
             sign = hashlib.sha1((salt + pwd_sha1 + action_raw).encode("utf-8")).hexdigest()
 
             try:
@@ -49,14 +49,14 @@ def get_smartess_data():
                     secret = res["dat"]["secret"]
                     active_url = base_url
                     break
-                last_err = f"{base_url} ({act_name}) -> {res}"
+                errors.append(f"{base_url} ({extra}) -> {res}")
             except Exception as e:
-                last_err = f"{base_url} ({act_name}) -> {e}"
+                errors.append(f"{base_url} ({extra}) -> {e}")
         if token:
             break
 
     if not token:
-        raise Exception(f"SmartESS нэвтэрч чадсангүй: {last_err}")
+        raise Exception("SmartESS нэвтэрч чадсангүй: " + " | ".join(errors))
 
     salt_dev = str(int(time.time() * 1000))
     action_dev = f"&action=queryDevices&pn={DATALOGGER_PN}"
