@@ -4,20 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>Зуслан Халаалт</title>
+  <title>Нарны систем & Халаалт</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="style.css?v=2" />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
   <div class="header">
-    <div class="header-title"><span class="dot-live"></span> Зуслан Халаалт</div>
+    <div class="header-title"><span class="dot-live"></span> Нарны систем & Халаалт</div>
     <div style="display:flex; align-items:center; gap:8px;">
       <span id="heaterBadge" class="badge off">УНТАРСАН</span>
       <button class="refresh-btn" onclick="manualRefresh()" id="refBtn1">🔄</button>
     </div>
   </div>
 
-  <!-- 1-Р ХУУДАС: ХЯНАЛТ & ТОХИРГОО -->
   <div id="page1">
     <div class="grid2">
       <div class="kpi"><div class="kpi-icon ic-pink">🌡️</div><div><div class="kpi-val" id="curTmpVal">-- <span>°C</span></div><div class="kpi-lbl">Өрөөний хэм</div></div></div>
@@ -59,54 +58,11 @@
     <button class="btn-link" id="showTokenBtn" style="display:none;" onclick="toggleTokenCard()">🔑 Түлхүүр солих</button>
   </div>
 
-  <!-- 2-Р ХУУДАС: ЗУСЛАНГИЙН БАЙШИНГИЙН ИЭОМЕТРИК СХЕМ -->
   <div id="page2" style="display:none;">
     <div class="card" style="padding:12px;">
-      <div class="card-title"><span>🏠 Зуслангийн эрчим хүчний урсгал</span><span id="updatedAt2" style="font-size:11px; color:#64748b;">--</span></div>
-      <svg viewBox="0 0 340 310" width="100%" style="background:linear-gradient(180deg, #e0f2fe 0%, #f8fafc 100%); border-radius:16px;">
-        <!-- Сүүдэр -->
-        <ellipse cx="175" cy="265" rx="125" ry="22" fill="#cbd5e1" opacity="0.5" />
-        <!-- Байшингийн хана (3D Изометрик) -->
-        <polygon points="85,155 175,195 175,260 85,220" fill="#cbd5e1" />
-        <polygon points="175,195 265,155 265,220 175,260" fill="#e2e8f0" />
-        <!-- Дээвэр -->
-        <polygon points="75,155 175,105 275,155 175,198" fill="#334155" />
-        <!-- Дээвэр дээрх Нарны Панел -->
-        <polygon points="105,146 175,112 242,146 172,180" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.5" />
-        <line x1="140" y1="129" x2="207" y2="163" stroke="#60a5fa" stroke-width="0.8" />
-        <line x1="138" y1="163" x2="208" y2="129" stroke="#60a5fa" stroke-width="0.8" />
-        <!-- Ханан дээрх Инвертер -->
-        <rect x="195" y="192" width="22" height="28" rx="4" fill="#ffffff" stroke="#0284c7" stroke-width="1.5" />
-        <!-- Хажуугийн Батерей -->
-        <rect x="102" y="198" width="24" height="36" rx="4" fill="#10b981" stroke="#047857" stroke-width="1.5" />
-        <rect x="106" y="203" width="16" height="8" rx="2" fill="#a7f3d0" />
-        <!-- Өрөөний цонх (Халаалт асахад дулаан шар гэрэлтэнэ) -->
-        <polygon id="houseWindow" points="228,186 252,175 252,205 228,216" fill="#94a3b8" stroke="#ffffff" stroke-width="1.5" />
-
-        <!-- Эрчим хүчний урсгалын шугамууд -->
-        <path id="linePv" d="M 185 150 L 206 192" stroke="#f59e0b" stroke-width="3.5" fill="none" class="flow-fwd" />
-        <path id="lineBat" d="M 195 212 L 126 218" stroke="#10b981" stroke-width="3.5" fill="none" class="flow-fwd" />
-        <path id="lineHeat" d="M 217 206 L 236 198" stroke="#ef4444" stroke-width="3.5" fill="none" class="flow-fwd" />
-
-        <!-- Мэдээллийн картууд (SmartESS стилийн цагаан шошго) -->
-        <rect x="188" y="22" width="136" height="46" rx="12" fill="#ffffff" stroke="#e2e8f0" />
-        <text x="200" y="40" fill="#64748b" font-size="10" font-weight="700">☀️ НАРНЫ ПАНЕЛ</text>
-        <text id="svgPvW" x="200" y="58" fill="#0f172a" font-size="14" font-weight="800">0 W (0V)</text>
-
-        <rect x="16" y="58" width="132" height="48" rx="12" fill="#ffffff" stroke="#e2e8f0" />
-        <text x="28" y="76" fill="#64748b" font-size="10" font-weight="700">🔋 БАТЕРЕЙ</text>
-        <text id="svgBatPct" x="28" y="95" fill="#059669" font-size="14" font-weight="800">0% (+0A)</text>
-
-        <rect x="192" y="246" width="136" height="50" rx="12" fill="#ffffff" stroke="#e2e8f0" />
-        <text x="204" y="264" fill="#64748b" font-size="10" font-weight="700">🔥 ХАЛААЛТ & ӨРӨӨ</text>
-        <text id="svgRoomTemp" x="204" y="284" fill="#db2777" font-size="13" font-weight="800">-- °C / -- °C</text>
-
-        <rect x="14" y="246" width="142" height="50" rx="12" fill="#ffffff" stroke="#e2e8f0" />
-        <text x="26" y="264" fill="#64748b" font-size="10" font-weight="700">⚡ ИНВЕРТЕР ГАРАЛТ</text>
-        <text id="svgOutW" x="26" y="284" fill="#0284c7" font-size="13" font-weight="800">0 W (0%)</text>
-      </svg>
+      <div class="card-title"><span>🏠 Эрчим хүчний амьд схем</span><span id="updatedAt2" style="font-size:11px; color:#64748b;">--</span></div>
+      <div id="houseBox"></div>
     </div>
-
     <div class="grid2">
       <div class="kpi"><div class="kpi-icon ic-green">⚡</div><div><div class="kpi-val" id="s2OutW">-- <span>W</span></div><div class="kpi-lbl">Output active power</div></div></div>
       <div class="kpi"><div class="kpi-icon ic-blue">☀️</div><div><div class="kpi-val" id="s2PvW">-- <span>W</span></div><div class="kpi-lbl">PV power</div></div></div>
@@ -115,18 +71,16 @@
     </div>
   </div>
 
-  <!-- 3-Р ХУУДАС -->
   <div id="page3" style="display:none;"></div>
 
-  <!-- ДООД ХӨВДӨГ ЦЭС -->
   <div class="nav-bar">
     <button class="nav-btn active" id="nav1" onclick="switchTab(1)"><span class="ico">📊</span><span>Хяналт</span></button>
     <button class="nav-btn" id="nav2" onclick="switchTab(2)"><span class="ico">🏠</span><span>Байшин</span></button>
     <button class="nav-btn" id="nav3" onclick="openPage3()"><span class="ico">📈</span><span>График</span></button>
   </div>
 
-  <script src="app.js?v=2"></script>
-  <script src="charts.js?v=2"></script>
-
+  <script src="house.js?v=3"></script>
+  <script src="app.js?v=3"></script>
+  <script src="charts.js?v=3"></script>
 </body>
 </html>
