@@ -11,7 +11,6 @@ SMARTESS_PASS = os.environ["SMARTESS_PASS"].strip()
 TUYA_ACCESS_ID = os.environ["TUYA_ACCESS_ID"].strip()
 TUYA_ACCESS_SECRET = os.environ["TUYA_ACCESS_SECRET"].strip()
 TUYA_DEVICE_ID = os.environ["TUYA_DEVICE_ID"].strip()
-TUYA_ENDPOINT = "".join(["https", "://", "openapi", ".", "tuyaeu", ".", "com"])
 
 PV_ON_VOLTAGE = 310.0
 PV_OFF_VOLTAGE = 310.0
@@ -43,7 +42,6 @@ def get_smartess_data():
     if not token:
         raise Exception("SmartESS нэвтэрч чадсангүй.")
 
-    # Бүртгэл дээрх бүх төхөөрөмжийг webQueryDeviceEs эсвэл queryPlants-аар олох
     dev_info = None
     dev_res = call_dess_api(base_url, token, secret, "&action=webQueryDeviceEs&page=0&pagesize=20")
     if dev_res.get("err") == 0 and dev_res.get("dat", {}).get("device"):
@@ -115,24 +113,44 @@ def tuya_headers(method, path, body="", access_token=""):
     return headers
 
 def control_tuya_thermostat(turn_on: bool):
+    endpoints = [
+        "".join(["https", "://", "openapi", ".", "tuyaeu", ".", "com"]),
+        "".join(["https", "://", "openapi", ".", "tuyaus", ".", "com"]),
+        "".join(["https", "://", "openapi", ".", "tuyacn", ".", "com"]),
+        "".join(["https", "://", "openapi", ".", "tuyain", ".", "com"]),
+        "".join(["https", "://", "openapi-sg", ".", "iotbing", ".", "com"]),
+    ]
+
     token_path = "/v1.0/token?grant_type=1"
-    token_res = requests.get(
-        TUYA_ENDPOINT + token_path,
-        headers=tuya_headers("GET", token_path),
-        timeout=15,
-    ).json()
+    access_token = None
+    active_ep = None
+    last_err = None
 
-    if not token_res.get("success"):
-        raise Exception(f"Tuya Token алдаа: {token_res}")
+    for ep in endpoints:
+        try:
+            token_res = requests.get(
+                ep + token_path,
+                headers=tuya_headers("GET", token_path),
+                timeout=15,
+            ).json()
+            if token_res.get("success"):
+                access_token = token_res["result"]["access_token"]
+                active_ep = ep
+                print(f"Tuya сервер холбогдлоо: {ep}")
+                break
+            last_err = f"{ep} -> {token_res}"
+        except Exception as e:
+            last_err = f"{ep} -> {e}"
 
-    access_token = token_res["result"]["access_token"]
+    if not access_token:
+        raise Exception(f"Tuya Token алдаа (TUYA_ACCESS_ID / SECRET-ээ шалгана уу): {last_err}")
 
     cmd_path = f"/v1.0/iot-03/devices/{TUYA_DEVICE_ID}/commands"
     res = {}
     for code_name in ["switch", "Power", "switch_1"]:
         body = f'{{"commands": [{{"code": "{code_name}", "value": {str(turn_on).lower()}}}]}}'
         res = requests.post(
-            TUYA_ENDPOINT + cmd_path,
+            active_ep + cmd_path,
             headers=tuya_headers("POST", cmd_path, body, access_token),
             data=body,
             timeout=15,
