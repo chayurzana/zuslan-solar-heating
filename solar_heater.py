@@ -33,8 +33,23 @@ def get_smartess_data():
     token = res["dat"]["token"]
     secret = res["dat"]["secret"]
 
+    # Төхөөрөмжийн devcode, devaddr, sn зэргийг жагсаалтаас автоматаар олох
+    salt_dev = str(int(time.time() * 1000))
+    action_dev = f"&action=queryDevices&pn={DATALOGGER_PN}"
+    sign_dev = hashlib.sha1((salt_dev + secret + token + action_dev).encode("utf-8")).hexdigest()
+    dev_res = requests.get(f"{base_url}?sign={sign_dev}&salt={salt_dev}&token={token}{action_dev}", timeout=15).json()
+
+    if dev_res.get("err") != 0 or not dev_res.get("dat", {}).get("device"):
+        raise Exception(f"Төхөөрөмж олдсонгүй: {dev_res}")
+
+    dev_info = dev_res["dat"]["device"][0]
+    devcode = dev_info["devcode"]
+    devaddr = dev_info["devaddr"]
+    sn = dev_info["sn"]
+
+    # Төхөөрөмжийн сүүлийн датаг татах
     salt2 = str(int(time.time() * 1000))
-    action2 = f"&action=queryDeviceLastData&pn={DATALOGGER_PN}&devcode=2451&sn={DATALOGGER_PN}&devaddr=1"
+    action2 = f"&action=queryDeviceLastData&pn={DATALOGGER_PN}&devcode={devcode}&sn={sn}&devaddr={devaddr}"
     sign2 = hashlib.sha1((salt2 + secret + token + action2).encode("utf-8")).hexdigest()
 
     data_res = requests.get(f"{base_url}?sign={sign2}&salt={salt2}&token={token}{action2}", timeout=15).json()
@@ -96,8 +111,8 @@ def control_tuya_thermostat(turn_on: bool):
 
     access_token = token_res["result"]["access_token"]
 
-    # Термостатын асаах код (switch эсвэл Power)-ыг шалгаж илгээнэ
     cmd_path = f"/v1.0/iot-03/devices/{TUYA_DEVICE_ID}/commands"
+    res = {}
     for code_name in ["switch", "Power", "switch_1"]:
         body = f'{{"commands": [{{"code": "{code_name}", "value": {str(turn_on).lower()}}}]}}'
         res = requests.post(
