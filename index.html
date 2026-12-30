@@ -60,7 +60,8 @@
   <script>
     const OWNER = "chayurzana";
     const REPO = "zuslan-solar-heating";
-    const API = ["https", "://", "https://github.com", "/repos/", OWNER, "/", REPO].join("");
+    const API = ["https", "://", "api", ".", "github", ".", "com", "/repos/", OWNER, "/", REPO].join("");
+
 
     function getToken() { return localStorage.getItem("gh_token") || ""; }
     function saveToken() {
