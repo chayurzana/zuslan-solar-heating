@@ -4,11 +4,11 @@ const API = ["https", "://", "api", ".", "github", ".", "com", "/repos/", OWNER,
 
 function switchTab(n) {
   document.getElementById("page1").style.display = n === 1 ? "block" : "none";
-  document.getElementById("page2").style.display = (n === 2 || n === 3) && n === 2 ? "block" : "none";
+  document.getElementById("page2").style.display = n === 2 ? "block" : "none";
   document.getElementById("page3").style.display = n === 3 ? "block" : "none";
-  document.getElementById("tab1Btn").className = "tab-btn" + (n === 1 ? " active" : "");
-  document.getElementById("tab2Btn").className = "tab-btn" + (n === 2 || n === 3 ? " active" : "");
-  if (n === 3) loadHistory();
+  [1, 2, 3].forEach(i => {
+    document.getElementById("nav" + i).className = "nav-btn" + (n === i ? " active" : "");
+  });
 }
 
 function getToken() { return localStorage.getItem("gh_token") || ""; }
@@ -38,61 +38,8 @@ async function ghFetch(path, opts = {}) {
 
 async function manualRefresh() {
   document.getElementById("refBtn1").innerText = "⏳";
-  document.getElementById("refBtn2").innerText = "⏳";
   await loadAll();
-  setTimeout(() => {
-    document.getElementById("refBtn1").innerText = "🔄";
-    document.getElementById("refBtn2").innerText = "🔄";
-  }, 500);
-}
-
-function drawLineChart(svgId, seriesList, maxVal) {
-  const svg = document.getElementById(svgId);
-  if (!svg || !seriesList[0].data.length) return;
-  const w = 320, h = 130, pad = 14;
-  let html = `<line x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${h-pad}" stroke="#1e293b" stroke-width="1"/>`;
-  seriesList.forEach(s => {
-    const pts = s.data.map((val, i) => {
-      const x = pad + (i / Math.max(1, s.data.length - 1)) * (w - pad * 2);
-      const y = (h - pad) - (Math.min(maxVal, Math.max(0, val)) / maxVal) * (h - pad * 2);
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    }).join(" ");
-    html += `<polyline fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>`;
-  });
-  svg.innerHTML = html;
-}
-
-async function loadHistory() {
-  try {
-    const res = await ghFetch("/contents/history.json?t=" + Date.now());
-    if (!res.ok) return;
-    const data = await res.json();
-    const list = JSON.parse(decodeURIComponent(escape(atob(data.content))));
-    if (!list.length) return;
-
-    const maxW = Math.max(4000, ...list.map(x => Math.max(x.pv_w, x.out_w)));
-    drawLineChart("chartPower", [
-      { data: list.map(x => x.pv_w), color: "#facc15" },
-      { data: list.map(x => x.out_w), color: "#fb923c" }
-    ], maxW);
-
-    drawLineChart("chartBatTemp", [
-      { data: list.map(x => x.bat), color: "#4ade80" },
-      { data: list.map(x => x.temp * 3), color: "#f472b6" }
-    ], 100);
-
-    const tbody = document.getElementById("histTableBody");
-    tbody.innerHTML = list.slice().reverse().slice(0, 25).map(r => `
-      <tr style="border-bottom:1px solid #1e293b;">
-        <td style="padding:6px 2px; color:#94a3b8;">${r.t}</td>
-        <td style="color:#facc15; font-weight:700;">${r.pv_w}W</td>
-        <td style="color:#fb923c;">${r.out_w}W</td>
-        <td style="color:#4ade80;">${r.bat}%</td>
-        <td style="color:#f472b6;">${r.temp}°C</td>
-        <td>${r.on ? "🟢" : "⚪"}</td>
-      </tr>
-    `).join("");
-  } catch (e) { console.error(e); }
+  setTimeout(() => { document.getElementById("refBtn1").innerText = "🔄"; }, 500);
 }
 
 async function loadAll() {
@@ -107,62 +54,50 @@ async function loadAll() {
       const batP = st.bat_capacity ?? 0, batA = st.bat_charge_a ?? 0;
       const outW = st.out_power ?? 0, loadP = st.load_percent ?? 0;
 
-      document.getElementById("curTmpVal").innerText = (st.cur_temp != null ? st.cur_temp + " °C" : "-- °C");
-      document.getElementById("setTmpVal").innerText = (st.set_temp != null ? st.set_temp + " °C" : "-- °C");
-      document.getElementById("pvVal").innerText = pvV + " V";
-      document.getElementById("pwVal").innerText = pvW + " W";
-      document.getElementById("batVal").innerText = batP + " %";
-      document.getElementById("chgAVal").innerText = batA + " A";
-      document.getElementById("outPwVal").innerText = outW + " W";
-      document.getElementById("loadVal").innerText = loadP + " %";
-      document.getElementById("dayKwhVal").innerText = (st.daily_kwh ?? 0);
-      document.getElementById("monKwhVal").innerText = (st.monthly_kwh ?? 0);
-      document.getElementById("totKwhVal").innerText = (st.total_kwh ?? 0);
+      document.getElementById("curTmpVal").innerHTML = (st.cur_temp ?? "--") + " <span>°C</span>";
+      document.getElementById("setTmpVal").innerHTML = (st.set_temp ?? "--") + " <span>°C</span>";
+      document.getElementById("pwVal").innerHTML = pvW + " <span>W</span>";
+      document.getElementById("pvVal").innerText = pvV + "V";
+      document.getElementById("outPwVal").innerHTML = outW + " <span>W</span>";
+      document.getElementById("loadVal").innerText = loadP + "%";
+      document.getElementById("batVal").innerHTML = batP + " <span>%</span>";
+      document.getElementById("chgAVal").innerText = (batA > 0 ? "+" : "") + batA + "A";
+      document.getElementById("dayKwhTop").innerHTML = (st.daily_kwh ?? 0) + " <span>kWh</span>";
+
       document.getElementById("updatedAt").innerText = "Шинэчлэгдсэн: " + st.updated_at;
-      document.getElementById("updatedAt2").innerText = "Шинэчлэгдсэн: " + st.updated_at;
+      document.getElementById("updatedAt2").innerText = st.updated_at.slice(11, 16);
       document.getElementById("reasonTxt").innerText = st.reason;
 
       const b = document.getElementById("heaterBadge");
       b.innerText = st.heater_on ? "АСААЛТТАЙ" : "УНТАРСАН";
       b.className = "badge " + (st.heater_on ? "on" : "off");
 
-      document.getElementById("svgPvW").textContent = pvW + " W";
-      document.getElementById("svgPvV").textContent = pvV + " V";
-      document.getElementById("svgOutW").textContent = outW + " W";
-      document.getElementById("svgLoad").textContent = "Ачаалал: " + loadP + "%";
-      document.getElementById("svgBatPct").textContent = batP + "%";
-      document.getElementById("svgBatA").textContent = (batA > 0 ? "+" : "") + batA + " A";
-      document.getElementById("svgBatState").textContent = batA > 0 ? "Цэнэглэж байна" : (outW > pvW + 20 ? "Зарцуулж байна" : "Тогтвортой");
-
-      const offset = 339 - (339 * Math.min(100, Math.max(0, batP))) / 100;
-      document.getElementById("batRing").setAttribute("stroke-dashoffset", offset);
+      // Байшингийн схем шинэчлэх
+      document.getElementById("svgPvW").textContent = pvW + " W (" + pvV + "V)";
+      document.getElementById("svgBatPct").textContent = batP + "% (+" + batA + "A)";
+      document.getElementById("svgOutW").textContent = outW + " W (" + loadP + "%)";
+      document.getElementById("svgRoomTemp").textContent = (st.cur_temp ?? "--") + "°C → " + (st.set_temp ?? "--") + "°C";
+      document.getElementById("houseWindow").setAttribute("fill", st.heater_on ? "#fde047" : "#94a3b8");
 
       document.getElementById("linePv").style.display = pvW > 10 ? "inline" : "none";
       const lineBat = document.getElementById("lineBat");
       if (batA > 0) {
         lineBat.style.display = "inline";
-        lineBat.setAttribute("stroke", "#4ade80");
+        lineBat.setAttribute("stroke", "#10b981");
         lineBat.setAttribute("class", "flow-fwd");
       } else if (outW > pvW + 20) {
         lineBat.style.display = "inline";
-        lineBat.setAttribute("stroke", "#f87171");
+        lineBat.setAttribute("stroke", "#ef4444");
         lineBat.setAttribute("class", "flow-rev");
       } else {
         lineBat.style.display = "none";
       }
-
       document.getElementById("lineHeat").style.display = st.heater_on ? "inline" : "none";
-      document.getElementById("svgHeatState").textContent = st.heater_on ? "АСААЛТТАЙ" : "УНТАРСАН";
-      document.getElementById("svgHeatState").setAttribute("fill", st.heater_on ? "#4ade80" : "#f87171");
-      document.getElementById("boxHeat").setAttribute("stroke", st.heater_on ? "#22c55e" : "#475569");
-      document.getElementById("svgRoomTemp").textContent = (st.cur_temp != null ? st.cur_temp + " °C" : "-- °C");
-      document.getElementById("svgSetTemp").textContent = "Зорилт: " + (st.set_temp != null ? st.set_temp + " °C" : "-- °C");
 
-      if (st.cur_temp != null && st.set_temp != null) {
-        document.getElementById("tempProgressTxt").innerText = st.cur_temp + " °C → " + st.set_temp + " °C";
-        const pct = Math.min(100, Math.max(5, Math.round((st.cur_temp / st.set_temp) * 100)));
-        document.getElementById("tempBar").style.width = pct + "%";
-      }
+      document.getElementById("s2OutW").innerHTML = outW + " <span>W</span>";
+      document.getElementById("s2PvW").innerHTML = pvW + " <span>W</span>";
+      document.getElementById("s2DayKwh").innerHTML = (st.daily_kwh ?? 0) + " <span>kWh</span>";
+      document.getElementById("s2TotKwh").innerHTML = (st.total_kwh ?? 0) + " <span>kWh</span>";
     }
     const cfgRes = await ghFetch("/contents/config.json?t=" + Date.now());
     if (cfgRes.ok) {
