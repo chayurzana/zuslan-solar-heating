@@ -152,9 +152,9 @@ def main():
     target_temp = cfg.get("target_temp")
     heater_w = float(cfg.get("heater_watt", 2000))
     drop_pct = float(cfg.get("pv_drop_percent", 10))
-    ratio = max(0.0, (100.0 - drop_pct) / 100.0)
+    ratio = 1.0 + (drop_pct / 100.0)
 
-    min_required_pv = heater_w * ratio
+    min_required_pv = heater_w / ratio
     min_pv_v = float(cfg["pv_on_voltage"])
     min_bat = float(cfg["bat_min_percent"])
 
