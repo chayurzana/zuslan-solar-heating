@@ -112,14 +112,13 @@ def control_tuya_thermostat(turn_on: bool, target_temp: float = None):
     token_res = requests.get(TUYA_ENDPOINT + token_path, headers=tuya_headers("GET", token_path), timeout=15).json()
     access_token = token_res["result"]["access_token"]
 
-    # 1. Термостатын одоогийн төлөв болон температурыг унших
     status_path = f"/v1.0/iot-03/devices/{TUYA_DEVICE_ID}/status"
     st_res = requests.get(TUYA_ENDPOINT + status_path, headers=tuya_headers("GET", status_path, "", access_token), timeout=15).json()
 
     cur_temp = None
     set_temp = None
     set_code = "temp_set"
-    scale_10 = False
+    scale_10 = True
 
     if st_res.get("success"):
         for item in st_res.get("result", []):
@@ -127,16 +126,16 @@ def control_tuya_thermostat(turn_on: bool, target_temp: float = None):
             v = item.get("value")
             if isinstance(v, (int, float)):
                 if c in ["temp_current", "current_temp", "va_temperature"]:
-                    cur_temp = v / 10.0 if v > 60 else float(v)
+                    cur_temp = round(v / 10.0, 1) if abs(v) > 40 or v != int(v) else round(v / 10.0, 1)
                 elif c in ["temp_set", "set_temp", "target_temp"]:
                     set_code = c
-                    if v > 60:
+                    if v > 40:
                         scale_10 = True
-                        set_temp = v / 10.0
+                        set_temp = round(v / 10.0, 1)
                     else:
+                        scale_10 = False
                         set_temp = float(v)
 
-    # 2. Асаах / унтраах команд илгээх
     cmd_path = f"/v1.0/iot-03/devices/{TUYA_DEVICE_ID}/commands"
     for code_name in ["switch", "Power", "switch_1"]:
         body = f'{{"commands": [{{"code": "{code_name}", "value": {str(turn_on).lower()}}}]}}'
@@ -144,7 +143,6 @@ def control_tuya_thermostat(turn_on: bool, target_temp: float = None):
         if res.get("success"):
             break
 
-    # 3. Хэрэв хүссэн температур өөрчлөгдсөн бол шинэчлэх
     if target_temp is not None:
         t_val = int(round(target_temp * 10)) if scale_10 else int(round(target_temp))
         for t_code in [set_code, "temp_set", "set_temp"]:
