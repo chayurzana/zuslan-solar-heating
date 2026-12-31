@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-31 11:45:10",
-  "pv_voltage": 436.6,
-  "pv_power": 2588.0,
-  "bat_capacity": 58.0,
-  "bat_charge_a": 8.0,
-  "out_power": 2020.0,
+  "updated_at": "2026-12-31 11:55:22",
+  "pv_voltage": 436.8,
+  "pv_power": 2667.0,
+  "bat_capacity": 59.0,
+  "bat_charge_a": 9.0,
+  "out_power": 2021.0,
   "load_percent": 32.0,
   "daily_kwh": 2.578,
   "monthly_kwh": 223.0,
   "total_kwh": 223.0,
-  "cur_temp": 9.1,
+  "cur_temp": 9.8,
   "set_temp": 25.0,
   "heater_on": true,
   "mode": "auto",
-  "reason": "Асаалттай: Нар 2588W >= 1181W, PV 436.6V, Бат 58%"
+  "reason": "Асаалттай: Нар 2667W >= 1181W, PV 436.8V, Бат 59%"
 }
