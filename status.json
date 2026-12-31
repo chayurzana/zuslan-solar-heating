@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-31 11:08:04",
-  "pv_voltage": 387.2,
-  "pv_power": 2105.0,
-  "bat_capacity": 55.0,
-  "bat_charge_a": 0.0,
+  "updated_at": "2026-12-31 11:37:23",
+  "pv_voltage": 433.8,
+  "pv_power": 2518.0,
+  "bat_capacity": 57.0,
+  "bat_charge_a": 7.0,
   "out_power": 2020.0,
   "load_percent": 32.0,
   "daily_kwh": 2.578,
@@ -13,5 +13,5 @@
   "set_temp": 25.0,
   "heater_on": true,
   "mode": "auto",
-  "reason": "Асаалттай: Нар 2105W >= 1181W, PV 387.2V, Бат 55%"
+  "reason": "Асаалттай: Нар 2518W >= 1181W, PV 433.8V, Бат 57%"
 }
