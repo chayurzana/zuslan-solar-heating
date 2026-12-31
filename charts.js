@@ -67,7 +67,7 @@ async function openPage3() {
       </div>
 
       <div class="card">
-        <div class="card-title"><span>☀️ Нар (Шар) ба 🔥 Хэрэглээ (Улбар)</span><span style="font-size:11px;color:#64748b;">Нийт: ${st.total_kwh ?? 0} kWh</span></div>
+        <div class="card-title"><span>☀️ Нар (Шар) ба ⚡ Хэрэглээ (Цэнхэр)</span><span style="font-size:11px;color:#64748b;">Нийт: ${st.total_kwh ?? 0} kWh</span></div>
         <svg id="chartPower" viewBox="0 0 320 150" width="100%" style="background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0;"></svg>
 
         <div class="card-title" style="margin-top:14px;"><span>🔋 Батерей (%) ба 🌡️ Өрөө (°C)</span></div>
@@ -95,7 +95,7 @@ async function openPage3() {
 
     document.getElementById("chartPower").innerHTML = buildChartSvg([
       { data: list.map(x => x.pv_w), color: "#d97706", lblUnit: "W" },
-      { data: list.map(x => x.out_w), color: "#ea580c", lblUnit: "W" }
+      { data: list.map(x => x.out_w), color: "#2563eb", lblUnit: "W" }
     ], maxW, times, "");
 
     document.getElementById("chartBatTemp").innerHTML = buildChartSvg([
@@ -107,7 +107,7 @@ async function openPage3() {
       <tr style="border-bottom:1px solid #f1f5f9;">
         <td style="padding:6px 2px;color:#64748b;">${r.t}</td>
         <td style="color:#d97706;font-weight:700;">${r.pv_w}W</td>
-        <td style="color:#ea580c;">${r.out_w}W</td>
+        <td style="color:#2563eb;font-weight:700;">${r.out_w}W</td>
         <td style="color:#16a34a;font-weight:700;">${r.bat}%</td>
         <td style="color:#db2777;font-weight:700;">${r.temp}°C</td>
         <td>${r.on ? "🟢" : "⚪"}</td>
