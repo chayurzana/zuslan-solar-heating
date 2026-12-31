@@ -37,6 +37,10 @@ document.getElementById("houseBox").innerHTML = `
   <polygon points="98,211 130,225 130,230 98,216" fill="#92400e"/>
   <!-- Үүдний саравч -->
   <polygon points="120,142 154,156 148,161 114,147" fill="#fef3c7"/>
+  
+  <!-- ЖИЖИГ ХЭРЭГЛЭЭНИЙ ДҮРС (Үүдний гэрэл / Wi-Fi / Дотоод ачаалал) -->
+  <circle id="auxGlow" cx="137" cy="153" r="7" fill="#fde047" opacity="0.45"/>
+  <circle id="auxBulb" cx="137" cy="153" r="3.2" fill="#facc15" stroke="#ffffff" stroke-width="1"/>
 
   <!-- БАЙШИНГИЙН БАРУУН УРД ХАНА (Халаалттай өрөө) -->
   <polygon points="170,146 250,116 250,184 170,218" fill="#b4692c"/>
@@ -85,7 +89,7 @@ document.getElementById("houseBox").innerHTML = `
   <rect x="92" y="160" width="23" height="27" rx="3" fill="#10b981" stroke="#047857" stroke-width="1.5" filter="url(#shd)"/>
   <rect x="96.5" y="164" width="14" height="5" rx="1" fill="#a7f3d0"/>
 
-  <!-- БҮХ КАБЕЛИЙН ХОЛБОЛТУУД (Унтарсан үед бүдэг саарал, асахад өнгөөр гүйнэ) -->
+  <!-- БҮХ КАБЕЛИЙН ХОЛБОЛТУУД (Бүдэг суурьтай) -->
   <!-- 1. Нар -> Инвертер -->
   <path d="M 192 75 L 131 94 L 103.5 116" stroke="#334155" stroke-width="2.4" fill="none" stroke-linejoin="round" opacity="0.4"/>
   <path id="linePv" d="M 192 75 L 131 94 L 103.5 116" stroke="#f59e0b" stroke-width="3" fill="none" stroke-linejoin="round" class="flow-fwd"/>
@@ -93,12 +97,16 @@ document.getElementById("houseBox").innerHTML = `
   <!-- 2. Инвертер <-> Батерей -->
   <path d="M 103.5 138 L 103.5 160" stroke="#334155" stroke-width="2.6" fill="none" opacity="0.4"/>
   <path id="lineBat" d="M 103.5 138 L 103.5 160" stroke="#10b981" stroke-width="3.2" fill="none" class="flow-fwd"/>
+
+  <!-- 3. Инвертер -> Жижиг хэрэглээ (Үүдний гэрэл / Дотоод ачаалал) -->
+  <path d="M 113 122 L 137 132 L 137 148" stroke="#334155" stroke-width="2" fill="none" stroke-linejoin="round" opacity="0.4"/>
+  <path id="lineAux" d="M 113 122 L 137 132 L 137 148" stroke="#0ea5e9" stroke-width="2.4" fill="none" stroke-linejoin="round" class="flow-fwd"/>
   
-  <!-- 3. Инвертер -> Шалны халаалт -->
-  <path d="M 113 128 L 160 148 L 160 202 L 177 195" stroke="#334155" stroke-width="2.4" fill="none" stroke-linejoin="round" opacity="0.45"/>
+  <!-- 4. Инвертер -> Шалны халаалт -->
+  <path d="M 113 132 L 160 152 L 160 202 L 177 195" stroke="#334155" stroke-width="2.4" fill="none" stroke-linejoin="round" opacity="0.45"/>
   <polygon points="180,194 173,192 175,199" fill="#334155" opacity="0.45"/>
   <g id="lineHeatGroup">
-    <path id="lineHeat" d="M 113 128 L 160 148 L 160 202 L 177 195" stroke="#2563eb" stroke-width="3.2" fill="none" stroke-linejoin="round" class="flow-fwd"/>
+    <path id="lineHeat" d="M 113 132 L 160 152 L 160 202 L 177 195" stroke="#2563eb" stroke-width="3.2" fill="none" stroke-linejoin="round" class="flow-fwd"/>
     <polygon points="180,194 173,192 175,199" fill="#2563eb"/>
   </g>
 
