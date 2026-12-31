@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-31 20:21:26",
+  "updated_at": "2026-12-31 20:44:37",
   "pv_voltage": 0.0,
   "pv_power": 0.0,
-  "bat_capacity": 89.0,
+  "bat_capacity": 88.0,
   "bat_charge_a": 0.0,
-  "out_power": 24.0,
+  "out_power": 30.0,
   "load_percent": 1.0,
   "daily_kwh": 14.109,
   "monthly_kwh": 235.0,
