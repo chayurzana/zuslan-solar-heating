@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 12:24:59",
+  "updated_at": "2026-12-31 12:25:58",
   "pv_voltage": 448.9,
   "pv_power": 2863.0,
   "bat_capacity": 65.0,
@@ -9,8 +9,8 @@
   "daily_kwh": 5.023,
   "monthly_kwh": 225.0,
   "total_kwh": 225.0,
-  "cur_temp": 12.1,
-  "set_temp": 25.0,
+  "cur_temp": 12.3,
+  "set_temp": 27.0,
   "heater_on": true,
   "mode": "auto",
   "reason": "Асаалттай: Нар 2863W >= 1181W, PV 448.9V, Бат 65%"
