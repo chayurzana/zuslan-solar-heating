@@ -104,9 +104,18 @@ async function loadAll() {
         svgBatTxt.setAttribute("fill", "#64748b");
       }
 
-      // 3. Инвертер -> Халаалт (Цэнхэр урсгал)
+      // 3. Жижиг хэрэглээ (Гэрэл / Wi-Fi гэх мэт > 5W үед ажиллана)
+      const hasAux = outW > 5;
+      const lineAux = document.getElementById("lineAux");
+      const auxBulb = document.getElementById("auxBulb");
+      const auxGlow = document.getElementById("auxGlow");
+      if (lineAux) lineAux.style.display = hasAux ? "inline" : "none";
+      if (auxBulb) auxBulb.setAttribute("fill", hasAux ? "#facc15" : "#94a3b8");
+      if (auxGlow) auxGlow.style.display = hasAux ? "inline" : "none";
+
+      // 4. Инвертер -> Халаалт (Зөвхөн халаалт ассан үед цэнхэр гүйдэл гүйнэ)
       const heatEl = document.getElementById("lineHeatGroup") || document.getElementById("lineHeat");
-      if (heatEl) heatEl.style.display = (st.heater_on || outW > 30) ? "inline" : "none";
+      if (heatEl) heatEl.style.display = st.heater_on ? "inline" : "none";
 
       document.getElementById("s2OutW").innerHTML = outW + " <span>W</span>";
       document.getElementById("s2PvW").innerHTML = pvW + " <span>W</span>";
@@ -160,4 +169,3 @@ async function triggerRun() {
 
 loadAll();
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
-
