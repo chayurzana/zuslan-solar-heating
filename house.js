@@ -67,8 +67,10 @@ document.getElementById("houseBox").innerHTML = `
   <!-- Инвертер <-> Батерей (Ногоон, босоо) -->
   <path id="lineBat" d="M 107 144 L 107 156" stroke="#10b981" stroke-width="3.5" fill="none" class="flow-fwd"/>
   <!-- Инвертер -> Халаалт (Цэнхэр, баруун тийш) -->
-  <path id="lineHeat" d="M 120 129 L 158 129 L 158 186 L 172 186" stroke="#2563eb" stroke-width="3.2" fill="none" stroke-linejoin="round" class="flow-fwd"/>
-  <polygon points="174,186 168,182 168,190" fill="#2563eb"/>
+  <g id="lineHeatGroup">
+    <path id="lineHeat" d="M 120 129 L 158 129 L 158 186 L 172 186" stroke="#2563eb" stroke-width="3.2" fill="none" stroke-linejoin="round" class="flow-fwd"/>
+    <polygon points="174,186 168,182 168,190" fill="#2563eb"/>
+  </g>
 
   <!-- 4 МЭДЭЭЛЛИЙН КАРТ -->
   <g filter="url(#shd)">
