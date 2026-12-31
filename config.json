@@ -1,6 +1,6 @@
 {
   "mode": "auto",
-  "target_temp": 25,
+  "target_temp": 27,
   "pv_on_voltage": 330,
   "pv_off_voltage": 330,
   "bat_min_percent": 50,
