@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-31 12:22:49",
-  "pv_voltage": 293.9,
-  "pv_power": 3214.0,
-  "bat_capacity": 62.0,
-  "bat_charge_a": 20.0,
-  "out_power": 2016.0,
-  "load_percent": 32.0,
+  "updated_at": "2026-12-31 12:24:59",
+  "pv_voltage": 448.9,
+  "pv_power": 2863.0,
+  "bat_capacity": 65.0,
+  "bat_charge_a": 33.0,
+  "out_power": 812.0,
+  "load_percent": 13.0,
   "daily_kwh": 5.023,
   "monthly_kwh": 225.0,
   "total_kwh": 225.0,
-  "cur_temp": 12.0,
+  "cur_temp": 12.1,
   "set_temp": 25.0,
-  "heater_on": false,
+  "heater_on": true,
   "mode": "auto",
-  "reason": "Унтарсан шалтгаан: PV хүчдэл 293.9V < 330V"
+  "reason": "Асаалттай: Нар 2863W >= 1181W, PV 448.9V, Бат 65%"
 }
