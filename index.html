@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Нарны систем & Халаалт</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
   <div class="header">
@@ -49,8 +49,7 @@
       <input type="number" id="batMin" value="30" />
       <label>Халаалтын чадал (W)</label>
       <input type="number" id="heaterWatt" value="2000" step="100" />
-
-            <label>Нарны чадал гаралтын чадлаас бага байх зөрүү (%)</label>
+      <label>Нарны чадал гаралтын чадлаас бага байх зөрүү (%)</label>
       <input type="number" id="pvDrop" value="10" min="0" max="90" />
       <button class="action-btn btn-primary" onclick="saveConfig()">💾 Тохиргоо хадгалах</button>
     </div>
@@ -69,10 +68,10 @@
       <div id="houseBox"></div>
     </div>
     <div class="grid2">
-      <div class="kpi"><div class="kpi-icon ic-green">⚡</div><div><div class="kpi-val" id="s2OutW">-- <span>W</span></div><div class="kpi-lbl">Output active power</div></div></div>
-      <div class="kpi"><div class="kpi-icon ic-blue">☀️</div><div><div class="kpi-val" id="s2PvW">-- <span>W</span></div><div class="kpi-lbl">PV power</div></div></div>
-      <div class="kpi"><div class="kpi-icon ic-green">🌱</div><div><div class="kpi-val" id="s2DayKwh">-- <span>kWh</span></div><div class="kpi-lbl">Daily generation</div></div></div>
-      <div class="kpi"><div class="kpi-icon ic-amber">🏆</div><div><div class="kpi-val" id="s2TotKwh">-- <span>kWh</span></div><div class="kpi-lbl">Gross generation</div></div></div>
+      <div class="kpi"><div class="kpi-icon ic-blue">⚡</div><div><div class="kpi-val" id="s2OutW">-- <span>W</span></div><div class="kpi-lbl">Гаралтын чадал</div></div></div>
+      <div class="kpi"><div class="kpi-icon ic-amber">☀️</div><div><div class="kpi-val" id="s2PvW">-- <span>W</span></div><div class="kpi-lbl">Нарны чадал</div></div></div>
+      <div class="kpi"><div class="kpi-icon ic-green">🌱</div><div><div class="kpi-val" id="s2DayKwh">-- <span>kWh</span></div><div class="kpi-lbl">Өдрийн үйлдвэрлэл</div></div></div>
+      <div class="kpi"><div class="kpi-icon ic-blue">📊</div><div><div class="kpi-val" id="s2TotKwh">-- <span>kWh</span></div><div class="kpi-lbl">Нийт хэрэглээ</div></div></div>
     </div>
   </div>
 
@@ -84,9 +83,8 @@
     <button class="nav-btn" id="nav3" onclick="openPage3()"><span class="ico">📈</span><span>График</span></button>
   </div>
 
-    <script src="house.js?v=10"></script>
-  <script src="app.js?v=11"></script>
-  <script src="charts.js?v=8"></script>
-
+  <script src="house.js?v=12"></script>
+  <script src="app.js?v=12"></script>
+  <script src="charts.js?v=10"></script>
 </body>
 </html>
