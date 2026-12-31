@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-31 10:18:11",
-  "pv_voltage": 354.8,
-  "pv_power": 1618.0,
+  "updated_at": "2026-12-31 10:23:44",
+  "pv_voltage": 369.1,
+  "pv_power": 1446.0,
   "bat_capacity": 59.0,
-  "bat_charge_a": 10.0,
-  "out_power": 813.0,
-  "load_percent": 13.0,
+  "bat_charge_a": 0.0,
+  "out_power": 2028.0,
+  "load_percent": 32.0,
   "daily_kwh": 0.89,
   "monthly_kwh": 221.0,
   "total_kwh": 221.0,
@@ -13,5 +13,5 @@
   "set_temp": 25.0,
   "heater_on": true,
   "mode": "auto",
-  "reason": "Асаалттай: Нар 1618W >= 1181W, PV 354.8V, Бат 59%"
+  "reason": "Асаалттай: Нар 1446W >= 1181W, PV 369.1V, Бат 59%"
 }
