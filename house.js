@@ -52,11 +52,9 @@ document.getElementById("houseBox").innerHTML = `
   <line x1="218" y1="151" x2="240" y2="142" stroke="#475569" stroke-width="1.5"/>
   <polygon points="215,129 243,118 246,122 218,133" fill="#fef3c7"/>
 
-  <!-- ШАЛНЫ ХАЛААЛТЫН ДҮРСЛЭЛ (Цонхны доорх халаах элемент) -->
+  <!-- ШАЛНЫ ХАЛААЛТЫН ДҮРСЛЭЛ -->
   <polygon points="176,190 244,163 244,179 176,207" fill="#1e293b" opacity="0.35"/>
-  <!-- Зиг-заг халаалтын спираль -->
   <polyline points="181,197 187,188 193,192 199,183 205,187 211,178 217,182 223,173 229,177 235,168 240,171" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- Дээш хөөрөх дулааны долгион -->
   <g stroke="#38bdf8" stroke-width="1.4" fill="none" opacity="0.85" stroke-linecap="round">
     <path d="M 192 182 Q 190 177 192 172"/>
     <path d="M 212 174 Q 210 169 212 164"/>
@@ -79,24 +77,28 @@ document.getElementById("houseBox").innerHTML = `
   <line x1="195" y1="58" x2="209" y2="80" stroke="#38bdf8" stroke-width="0.8"/>
   <line x1="191" y1="73" x2="213" y2="65" stroke="#38bdf8" stroke-width="0.8"/>
 
-  <!-- 2. ИНВЕРТЕР (Дээшлүүлж зайтай байрлуулсан) -->
+  <!-- 2. ИНВЕРТЕР -->
   <rect x="94" y="116" width="19" height="22" rx="3" fill="#ffffff" stroke="#0284c7" stroke-width="1.8" filter="url(#shd)"/>
   <circle cx="103.5" cy="122" r="2" fill="#10b981"/>
 
-  <!-- 3. БАТЕРЕЙ (Доошлуулж хоорондох кабелийн зайг томруулсан) -->
+  <!-- 3. БАТЕРЕЙ -->
   <rect x="92" y="160" width="23" height="27" rx="3" fill="#10b981" stroke="#047857" stroke-width="1.5" filter="url(#shd)"/>
   <rect x="96.5" y="164" width="14" height="5" rx="1" fill="#a7f3d0"/>
 
-  <!-- ГҮЙДЛИЙН ЗӨВ УРСГАЛУУД (Хоорондоо зайтай, тод кабелиуд) -->
-  <!-- Нар -> Инвертер (Дээвэр дагасан урт шар кабель) -->
+  <!-- БҮХ КАБЕЛИЙН ХОЛБОЛТУУД (Унтарсан үед бүдэг саарал, асахад өнгөөр гүйнэ) -->
+  <!-- 1. Нар -> Инвертер -->
+  <path d="M 192 75 L 131 94 L 103.5 116" stroke="#334155" stroke-width="2.4" fill="none" stroke-linejoin="round" opacity="0.4"/>
   <path id="linePv" d="M 192 75 L 131 94 L 103.5 116" stroke="#f59e0b" stroke-width="3" fill="none" stroke-linejoin="round" class="flow-fwd"/>
   
-  <!-- Инвертер <-> Батерей (22px урттай тод харагдах кабель) -->
+  <!-- 2. Инвертер <-> Батерей -->
+  <path d="M 103.5 138 L 103.5 160" stroke="#334155" stroke-width="2.6" fill="none" opacity="0.4"/>
   <path id="lineBat" d="M 103.5 138 L 103.5 160" stroke="#10b981" stroke-width="3.2" fill="none" class="flow-fwd"/>
   
-  <!-- Инвертер -> Шалны халаалт (Тойрч орсон урт цэнхэр кабель) -->
+  <!-- 3. Инвертер -> Шалны халаалт -->
+  <path d="M 113 128 L 160 148 L 160 202 L 177 195" stroke="#334155" stroke-width="2.4" fill="none" stroke-linejoin="round" opacity="0.45"/>
+  <polygon points="180,194 173,192 175,199" fill="#334155" opacity="0.45"/>
   <g id="lineHeatGroup">
-    <path id="lineHeat" d="M 113 128 L 160 148 L 160 202 L 177 195" stroke="#2563eb" stroke-width="3" fill="none" stroke-linejoin="round" class="flow-fwd"/>
+    <path id="lineHeat" d="M 113 128 L 160 148 L 160 202 L 177 195" stroke="#2563eb" stroke-width="3.2" fill="none" stroke-linejoin="round" class="flow-fwd"/>
     <polygon points="180,194 173,192 175,199" fill="#2563eb"/>
   </g>
 
