@@ -54,6 +54,7 @@ async function loadAll() {
       const pvV = st.pv_voltage ?? 0, pvW = st.pv_power ?? 0;
       const batP = st.bat_capacity ?? 0, batA = st.bat_charge_a ?? 0;
       const outW = st.out_power ?? 0, loadP = st.load_percent ?? 0;
+      const batSign = batA > 0 ? "+" : "";
 
       document.getElementById("curTmpVal").innerHTML = (st.cur_temp ?? "--") + " <span>°C</span>";
       document.getElementById("setTmpVal").innerHTML = (st.set_temp ?? "--") + " <span>°C</span>";
@@ -62,7 +63,7 @@ async function loadAll() {
       document.getElementById("outPwVal").innerHTML = outW + " <span>W</span>";
       document.getElementById("loadVal").innerText = loadP + "%";
       document.getElementById("batVal").innerHTML = batP + " <span>%</span>";
-      document.getElementById("chgAVal").innerText = (batA > 0 ? "+" : "") + batA + "A";
+      document.getElementById("chgAVal").innerText = batSign + batA + "A";
       document.getElementById("dayKwhTop").innerHTML = (st.daily_kwh ?? 0) + " <span>kWh</span>";
 
       document.getElementById("updatedAt").innerText = "Шинэчлэгдсэн: " + st.updated_at;
@@ -73,26 +74,39 @@ async function loadAll() {
       b.innerText = st.heater_on ? "АСААЛТТАЙ" : "УНТАРСАН";
       b.className = "badge " + (st.heater_on ? "on" : "off");
 
+      // Байшингийн SVG дээрх тоон утгууд
       document.getElementById("svgPvW").textContent = pvW + " W (" + pvV + "V)";
-      document.getElementById("svgBatPct").textContent = batP + "% (+" + batA + "A)";
+      document.getElementById("svgBatPct").textContent = batP + "% (" + batSign + batA + "A)";
       document.getElementById("svgOutW").textContent = outW + " W (" + loadP + "%)";
       document.getElementById("svgRoomTemp").textContent = (st.cur_temp ?? "--") + "°C → " + (st.set_temp ?? "--") + "°C";
-      document.getElementById("houseWindow").setAttribute("fill", st.heater_on ? "#fde047" : "#94a3b8");
+      document.getElementById("houseWindow").setAttribute("fill", st.heater_on ? "#fef08a" : "#bae6fd");
 
+      // 1. Нарны самбар -> Инвертер урсгал
       document.getElementById("linePv").style.display = pvW > 10 ? "inline" : "none";
+
+      // 2. Инвертер <-> Батерей урсгалын чиглэл
       const lineBat = document.getElementById("lineBat");
+      const svgBatTxt = document.getElementById("svgBatPct");
       if (batA > 0) {
+        // Цэнэглэж байна (Инвертер -> Батерей доош)
         lineBat.style.display = "inline";
         lineBat.setAttribute("stroke", "#10b981");
         lineBat.setAttribute("class", "flow-fwd");
-      } else if (outW > pvW + 20) {
+        svgBatTxt.setAttribute("fill", "#059669");
+      } else if (batA < 0 || outW > pvW + 20) {
+        // Цэнэгээ өгч байна (Батерей -> Инвертер дээш)
         lineBat.style.display = "inline";
-        lineBat.setAttribute("stroke", "#ef4444");
+        lineBat.setAttribute("stroke", "#f59e0b");
         lineBat.setAttribute("class", "flow-rev");
+        svgBatTxt.setAttribute("fill", "#d97706");
       } else {
         lineBat.style.display = "none";
+        svgBatTxt.setAttribute("fill", "#64748b");
       }
-      document.getElementById("lineHeat").style.display = st.heater_on ? "inline" : "none";
+
+      // 3. Инвертер -> Халаалт (Цэнхэр урсгал)
+      const heatEl = document.getElementById("lineHeatGroup") || document.getElementById("lineHeat");
+      if (heatEl) heatEl.style.display = (st.heater_on || outW > 30) ? "inline" : "none";
 
       document.getElementById("s2OutW").innerHTML = outW + " <span>W</span>";
       document.getElementById("s2PvW").innerHTML = pvW + " <span>W</span>";
@@ -146,3 +160,4 @@ async function triggerRun() {
 
 loadAll();
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
+
