@@ -113,9 +113,14 @@ async function loadAll() {
       if (auxBulb) auxBulb.setAttribute("fill", hasAux ? "#facc15" : "#94a3b8");
       if (auxGlow) auxGlow.style.display = hasAux ? "inline" : "none";
 
-      // 4. Инвертер -> Халаалт (Зөвхөн халаалт ассан үед цэнхэр гүйдэл гүйнэ)
+      // 4. Инвертер -> Халаалт (Халаалт ассан үед спираль болон долгион УЛААН болно)
       const heatEl = document.getElementById("lineHeatGroup") || document.getElementById("lineHeat");
       if (heatEl) heatEl.style.display = st.heater_on ? "inline" : "none";
+
+      const heatCoil = document.getElementById("heatCoil");
+      const heatWaves = document.getElementById("heatWaves");
+      if (heatCoil) heatCoil.setAttribute("stroke", st.heater_on ? "#ef4444" : "#94a3b8");
+      if (heatWaves) heatWaves.style.display = st.heater_on ? "inline" : "none";
 
       document.getElementById("s2OutW").innerHTML = outW + " <span>W</span>";
       document.getElementById("s2PvW").innerHTML = pvW + " <span>W</span>";
