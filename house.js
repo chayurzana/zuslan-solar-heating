@@ -56,10 +56,10 @@ document.getElementById("houseBox").innerHTML = `
   <line x1="218" y1="151" x2="240" y2="142" stroke="#475569" stroke-width="1.5"/>
   <polygon points="215,129 243,118 246,122 218,133" fill="#fef3c7"/>
 
-  <!-- ШАЛНЫ ХАЛААЛТЫН ДҮРСЛЭЛ -->
+  <!-- ШАЛНЫ ХАЛААЛТЫН ДҮРСЛЭЛ (Ажиллах үед улаан болно) -->
   <polygon points="176,190 244,163 244,179 176,207" fill="#1e293b" opacity="0.35"/>
-  <polyline points="181,197 187,188 193,192 199,183 205,187 211,178 217,182 223,173 229,177 235,168 240,171" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <g stroke="#38bdf8" stroke-width="1.4" fill="none" opacity="0.85" stroke-linecap="round">
+  <polyline id="heatCoil" points="181,197 187,188 193,192 199,183 205,187 211,178 217,182 223,173 229,177 235,168 240,171" fill="none" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <g id="heatWaves" stroke="#ef4444" stroke-width="1.6" fill="none" opacity="0.9" stroke-linecap="round" style="display:none;">
     <path d="M 192 182 Q 190 177 192 172"/>
     <path d="M 212 174 Q 210 169 212 164"/>
     <path d="M 230 166 Q 228 161 230 156"/>
