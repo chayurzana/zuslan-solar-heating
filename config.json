@@ -4,6 +4,6 @@
   "pv_on_voltage": 330,
   "pv_off_voltage": 330,
   "bat_min_percent": 50,
-  "heater_watt": 1300,
+  "heater_watt": 1100,
   "pv_drop_percent": 10
 }
