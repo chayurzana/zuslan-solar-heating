@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01 11:11:09",
+  "updated_at": "2027-01-01 11:12:12",
   "pv_voltage": 445.4,
   "pv_power": 1063.0,
   "bat_capacity": 54.0,
@@ -11,7 +11,7 @@
   "total_kwh": 236.0,
   "cur_temp": 0.0,
   "set_temp": 27.0,
-  "heater_on": false,
+  "heater_on": true,
   "mode": "auto",
-  "reason": "Унтарсан шалтгаан: Нарны чадал 1063W < 1181W (Халаалт 1300W, 10% зөрүү)"
+  "reason": "Асаалттай: Нар 1063W >= 999W, PV 445.4V, Бат 54%"
 }
