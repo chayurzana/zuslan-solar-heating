@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01 14:45:20",
+  "updated_at": "2027-01-01 14:46:34",
   "pv_voltage": 362.4,
   "pv_power": 833.0,
   "bat_capacity": 71.0,
@@ -9,9 +9,9 @@
   "daily_kwh": 7.911,
   "monthly_kwh": 7.0,
   "total_kwh": 242.0,
-  "cur_temp": 4.5,
+  "cur_temp": 4.4,
   "set_temp": 27.0,
   "heater_on": false,
   "mode": "auto",
-  "reason": "Унтарсан шалтгаан: Нарны чадал 833W < 1363W (Халаалт 1500W, 10% зөрүү)"
+  "reason": "Унтарсан шалтгаан: Нарны чадал 833W < 1090W (Халаалт 1200W, 10% зөрүү)"
 }
