@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-02 15:11:37",
+  "updated_at": "2027-01-02 15:12:34",
   "pv_voltage": 386.5,
   "pv_power": 1072.0,
   "bat_capacity": 90.0,
@@ -9,9 +9,9 @@
   "daily_kwh": 11.66,
   "monthly_kwh": 22.0,
   "total_kwh": 257.0,
-  "cur_temp": 9.0,
+  "cur_temp": 8.9,
   "set_temp": 27.0,
   "heater_on": false,
   "mode": "auto",
-  "reason": "Унтарсан шалтгаан: Нарны чадал 1072W < 1090W (Халаалт 1200W, 10% зөрүү)"
+  "reason": "Унтарсан шалтгаан: Нарны чадал 1072W < 1142W (Халаалт 1200W, 5% зөрүү)"
 }
