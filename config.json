@@ -5,5 +5,5 @@
   "pv_off_voltage": 330,
   "bat_min_percent": 50,
   "heater_watt": 1200,
-  "pv_drop_percent": 20
+  "pv_drop_percent": 50
 }
