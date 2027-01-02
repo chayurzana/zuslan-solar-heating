@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-02 15:01:45",
+  "updated_at": "2027-01-02 15:03:08",
   "pv_voltage": 437.2,
   "pv_power": 1192.0,
   "bat_capacity": 89.0,
@@ -9,9 +9,9 @@
   "daily_kwh": 9.428,
   "monthly_kwh": 19.0,
   "total_kwh": 254.0,
-  "cur_temp": 8.3,
+  "cur_temp": 8.7,
   "set_temp": 27.0,
   "heater_on": true,
   "mode": "auto",
-  "reason": "Асаалттай: Нар 1192W >= 800W, PV 437.2V, Бат 89%"
+  "reason": "Асаалттай: Нар 1192W >= 1090W, PV 437.2V, Бат 89%"
 }
